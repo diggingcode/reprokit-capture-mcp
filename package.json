@@ -1,0 +1,37 @@
+{
+    "name": "@diggingcode/reprokit-capture-mcp",
+    "version": "1.0.1",
+    "description": "MCP server for the ReproKit Capture Chrome extension",
+    "type": "module",
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "start": "node server.js",
+        "test": "node --test"
+    },
+    "bin": {
+        "reprokit-capture-mcp": "server.js"
+    },
+    "files": [
+        "bridge.js",
+        "server.js"
+    ],
+    "dependencies": {
+        "@modelcontextprotocol/sdk": "^1.32.2",
+        "ws": "^8.23.1",
+        "zod": "^4.6.7"
+    },
+    "main": "bridge.js",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/diggingcode/reprokit-capture-mcp.git"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "bugs": {
+        "url": "https://github.com/diggingcode/reprokit-capture-mcp/issues"
+    },
+    "homepage": "https://github.com/diggingcode/reprokit-capture-mcp#readme"
+}

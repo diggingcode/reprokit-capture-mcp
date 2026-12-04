@@ -1,0 +1,44 @@
+# ReproKit Capture MCP
+
+Standalone MCP server for the ReproKit Capture Chrome extension.
+
+## Requirements
+
+- Node.js 20+
+- The ReproKit Capture extension loaded in Chrome
+
+## Run locally
+
+Install dependencies in this project folder:
+
+```powershell
+npm install
+```
+
+In VS Code, open this folder and start the `reprokit` server from `.vscode/mcp.json`. Other MCP clients can launch `server.js` with Node.js. The server starts with:
+
+```powershell
+npm start
+```
+
+Open an HTTP or HTTPS page in Chrome and click the ReproKit extension icon to initialize the tab. Then use the `reprokit_*` MCP tools from VS Code.
+
+## Available tools
+
+- **Browser account access:** `reprokit_open_login` opens the configured Products sign-in page and `reprokit_create_account` opens account creation.
+- **Command discovery:** `reprokit_list_commands` returns every ReproKit command registered by this MCP server.
+- **Sessions and recording:** `reprokit_list_sessions`, `reprokit_get_session`, `reprokit_start_recording`, `reprokit_pause_recording`, `reprokit_resume_recording`, `reprokit_stop_recording`, `reprokit_start_new_recording`, and `reprokit_set_capture_modes` list or inspect initialized sessions, control recordings, and toggle text-event or element capture.
+- **Notes and issues:** `reprokit_add_note` adds timeline notes; `reprokit_mark_issue` records an issue with expected and actual behavior.
+- **Capture and evidence:** `reprokit_capture_screenshot` captures the active tab's viewport; `reprokit_select_element` starts interactive selection; `reprokit_capture_element` captures a supplied element description; `reprokit_import_evidence` uploads an image; `reprokit_update_evidence_note` updates its description; and `reprokit_delete_evidence` removes evidence.
+- **Reports and exports:** `reprokit_get_report`, `reprokit_get_ai_prompt`, and `reprokit_get_image_links` return report content; `reprokit_download_report` and `reprokit_download_session_json` download data through Chrome; `reprokit_download_context_package` downloads a ZIP with the report, prompt, session data, evidence links, and available screenshots.
+- **Configured agent:** `reprokit_send_to_agent` sends session data and evidence links to the agent configured in Products. It requires explicit confirmation.
+
+Starting a new recording requires confirmation because it clears the stopped session and its evidence. Evidence uploads and deletions also require confirmation.
+
+The MCP server communicates with the extension over a WebSocket bound to `127.0.0.1:38471`. The Chrome extension is maintained in the separate ReproKit Capture extension project.
+
+## Tests
+
+```powershell
+npm test
+```

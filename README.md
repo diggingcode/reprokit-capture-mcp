@@ -23,6 +23,8 @@ npm start
 
 Open an HTTP or HTTPS page in Chrome and click the ReproKit extension icon to initialize the tab. Then use the `reprokit_*` MCP tools from VS Code.
 
+MCP is off by default, so normal extension use makes no localhost connection attempt. Start this server, then open **Settings** with the gear in the ReproKit panel and enable **MCP bridge** before using these tools. Disable it there when you are finished. The settings popover also has a copyable VS Code config snippet.
+
 ## Available tools
 
 - **Browser account access:** `reprokit_open_login` opens the configured Products sign-in page and `reprokit_create_account` opens account creation.

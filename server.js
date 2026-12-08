@@ -7,14 +7,17 @@ import { ExtensionBridge } from './bridge.js';
 
 const server = new McpServer({
     name: 'reprokit-capture',
-    version: '1.0.0',
+    version: '1.0.3',
 });
 const bridge = new ExtensionBridge();
 const registeredTools = [];
 
-const sessionId = z.number().int().nonnegative()
+const sessionId = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
     .describe('The session_id returned by reprokit_list_sessions.');
 const sessionInput = { session_id: sessionId };
+const imageData = z.string().max(16 * 1024 * 1024).refine(isSupportedImageDataUrl, {
+    message: 'image_data must be a valid PNG, JPEG, or WebP base64 data URL.',
+});
 const elementInput = z.object({
     tag: z.string().min(1).max(80),
     id: z.string().max(200).optional(),
@@ -162,7 +165,7 @@ registerTool(
     'Upload a user-provided PNG, JPEG, or WebP data URL to the configured Products evidence endpoint and attach it to the recording. Requires explicit confirmation.',
     {
         ...sessionInput,
-        image_data: z.string().max(16 * 1024 * 1024),
+        image_data: imageData,
         note: z.string().max(2000).optional(),
         confirm_upload: z.boolean(),
     },
@@ -171,6 +174,24 @@ registerTool(
         return bridge.request('import_evidence', args);
     },
 );
+
+function isSupportedImageDataUrl(value) {
+    const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
+    if (!match || match[2].length % 4 !== 0) return false;
+
+    const bytes = Buffer.from(match[2], 'base64');
+    if (match[1] === 'png') {
+        return bytes.length >= 8
+            && bytes.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex'));
+    }
+    if (match[1] === 'jpeg') {
+        return bytes.length >= 3
+            && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    }
+    return bytes.length >= 12
+        && bytes.subarray(0, 4).toString('ascii') === 'RIFF'
+        && bytes.subarray(8, 12).toString('ascii') === 'WEBP';
+}
 registerTool(
     'reprokit_update_evidence_note',
     'Update the description of an evidence item while the recording is not stopped.',

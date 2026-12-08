@@ -1,6 +1,15 @@
 # Release Notes for 1.x
 
-## [Unreleased](https://github.com/diggingcode/reprokit-capture-mcp/compare/v1.0.1...1.x)
+## [Unreleased](https://github.com/diggingcode/reprokit-capture-mcp/compare/v1.0.1...release/1.0.3)
+
+## [v1.0.3](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.3)
+
+- [1.x] Protects active bridge connections and pins the accepted Chrome extension identity.
+- [1.x] Supports explicit extension allowlisting and optional shared-token authentication.
+- [1.x] Limits concurrent bridge connections.
+- [1.x] Validates evidence image signatures and safe integer session IDs.
+- [1.x] Documents bridge configuration and adds security regression coverage.
+- [1.x] Removes the bundled VS Code configuration in favor of the extension's copyable configuration snippet.
 
 ## [v1.0.1](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.1)
 

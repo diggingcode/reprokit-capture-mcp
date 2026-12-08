@@ -1,23 +1,56 @@
 import { createServer } from 'node:http';
+import { timingSafeEqual } from 'node:crypto';
 import { WebSocket, WebSocketServer } from 'ws';
 
 const HOST = '127.0.0.1';
 const PORT = 38471;
-const EXTENSION_ORIGIN = /^chrome-extension:\/\/[a-p]{32}$/;
+const EXTENSION_ORIGIN = /^chrome-extension:\/\/([a-p]{32})$/;
 const REQUEST_TIMEOUT_MS = 120000;
+
+function configuredExtensionIds(value = process.env.REPROKIT_EXTENSION_ID) {
+    if (!value) return undefined;
+    const ids = value.split(',').map(id => id.trim()).filter(Boolean);
+    if (!ids.length || ids.some(id => !/^[a-p]{32}$/.test(id))) {
+        throw new Error('REPROKIT_EXTENSION_ID must contain one or more comma-separated Chrome extension IDs.');
+    }
+    return new Set(ids);
+}
+
+function secretsMatch(actual, expected) {
+    if (typeof actual !== 'string') return false;
+    const actualBytes = Buffer.from(actual);
+    const expectedBytes = Buffer.from(expected);
+    return actualBytes.length === expectedBytes.length && timingSafeEqual(actualBytes, expectedBytes);
+}
 
 export class ExtensionBridge {
     #httpServer;
     #webSocketServer;
     #extension;
+    #extensionId;
+    #allowedExtensionIds;
+    #bridgeToken;
     #pending = new Map();
     #nextId = 0;
+
+    constructor({ allowedExtensionIds = configuredExtensionIds(), bridgeToken = process.env.REPROKIT_BRIDGE_TOKEN } = {}) {
+        const ids = allowedExtensionIds ? [...allowedExtensionIds] : undefined;
+        if (ids?.some(id => typeof id !== 'string' || !/^[a-p]{32}$/.test(id))) {
+            throw new Error('Every allowed extension ID must be a valid 32-character Chrome extension ID.');
+        }
+        if (bridgeToken && (typeof bridgeToken !== 'string' || Buffer.byteLength(bridgeToken) < 32)) {
+            throw new Error('REPROKIT_BRIDGE_TOKEN must contain at least 32 bytes.');
+        }
+        this.#allowedExtensionIds = ids ? new Set(ids) : undefined;
+        this.#bridgeToken = bridgeToken || undefined;
+    }
 
     async start() {
         this.#httpServer = createServer((_request, response) => {
             response.writeHead(404, { 'Content-Type': 'text/plain' });
             response.end('Not found');
         });
+        this.#httpServer.maxConnections = 16;
         this.#webSocketServer = new WebSocketServer({
             noServer: true,
             maxPayload: 20 * 1024 * 1024,
@@ -25,9 +58,13 @@ export class ExtensionBridge {
         });
 
         this.#httpServer.on('upgrade', (request, socket, head) => {
+            const originMatch = EXTENSION_ORIGIN.exec(request.headers.origin || '');
+            const extensionId = originMatch?.[1];
             if (request.url !== '/extension'
                 || request.headers.host !== `${HOST}:${PORT}`
-                || !EXTENSION_ORIGIN.test(request.headers.origin || '')) {
+                || !extensionId
+                || (this.#allowedExtensionIds && !this.#allowedExtensionIds.has(extensionId))
+                || (this.#extensionId && this.#extensionId !== extensionId)) {
                 socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
                 socket.destroy();
                 return;
@@ -116,10 +153,21 @@ export class ExtensionBridge {
                 webSocket.close(1008, 'Extension identity mismatch');
                 return;
             }
-            if (this.#extension && this.#extension !== webSocket) {
-                this.#extension.close(1013, 'Another extension connection is active');
+            if (this.#bridgeToken && !secretsMatch(message.token, this.#bridgeToken)) {
+                webSocket.close(1008, 'Extension authentication failed');
+                return;
+            }
+            if (this.#extensionId && this.#extensionId !== extensionId) {
+                webSocket.close(1008, 'A different extension identity is already pinned');
+                return;
+            }
+            if (this.#extension && this.#extension !== webSocket
+                && this.#extension.readyState === WebSocket.OPEN) {
+                webSocket.close(1013, 'Another extension connection is active');
+                return;
             }
             markAuthenticated();
+            this.#extensionId = extensionId;
             this.#extension = webSocket;
             webSocket.send(JSON.stringify({ type: 'hello', protocol: 1 }));
             return;

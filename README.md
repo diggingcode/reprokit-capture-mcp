@@ -15,7 +15,7 @@ Install dependencies in this project folder:
 npm install
 ```
 
-In VS Code, open this folder and start the `reprokit` server from `.vscode/mcp.json`. Other MCP clients can launch `server.js` with Node.js. The server starts with:
+In VS Code, use the MCP configuration snippet from the ReproKit extension's settings to configure the `reprokit` server. Other MCP clients can launch `server.js` with Node.js. For local development, the server starts with:
 
 ```powershell
 npm start
@@ -37,7 +37,13 @@ MCP is off by default, so normal extension use makes no localhost connection att
 
 Starting a new recording requires confirmation because it clears the stopped session and its evidence. Evidence uploads and deletions also require confirmation.
 
+## Bridge security
+
 The MCP server communicates with the extension over a WebSocket bound to `127.0.0.1:38471`. The Chrome extension is maintained in the separate ReproKit Capture extension project.
+
+For defense in depth, set `REPROKIT_EXTENSION_ID` to the expected 32-character Chrome extension ID (shown in `chrome://extensions` with Developer mode enabled). Multiple IDs can be comma-separated. If it is not set, the bridge pins the first accepted extension identity for the lifetime of the server. An active connection cannot be replaced by another connection. Configure an explicit ID for stronger protection before the first connection.
+
+Deployments that configure the extension to send a shared token in its `hello` message can also set `REPROKIT_BRIDGE_TOKEN`. When set, the bridge rejects connections that do not provide the same token. The token must be at least 32 bytes; keep it secret and generate it with a cryptographically secure random generator.
 
 ## Tests
 

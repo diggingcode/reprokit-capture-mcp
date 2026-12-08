@@ -40,6 +40,57 @@ test('bridge accepts extension origins and routes requests', async t => {
     extension.close();
 });
 
+test('bridge pins the first extension identity and rejects takeover attempts', async t => {
+    const bridge = new ExtensionBridge();
+    await bridge.start();
+    t.after(() => bridge.close());
+
+    const extension = await connectExtension('c'.repeat(32));
+    t.after(() => extension.close());
+
+    await assert.rejects(connectWebSocket(`chrome-extension://${'d'.repeat(32)}`), /403/);
+
+    const duplicate = new WebSocket(bridgeUrl, {
+        origin: `chrome-extension://${'c'.repeat(32)}`,
+    });
+    duplicate.once('open', () => duplicate.send(JSON.stringify({
+        type: 'hello',
+        protocol: 1,
+        extensionId: 'c'.repeat(32),
+    })));
+    const [code] = await waitForClose(duplicate);
+    assert.equal(code, 1013);
+    assert.equal(extension.readyState, WebSocket.OPEN);
+});
+
+test('bridge supports an extension allowlist and shared token', async t => {
+    const extensionId = 'e'.repeat(32);
+    const bridge = new ExtensionBridge({
+        allowedExtensionIds: [extensionId],
+        bridgeToken: 'test-token-with-at-least-32-bytes',
+    });
+    await bridge.start();
+    t.after(() => bridge.close());
+
+    await assert.rejects(connectWebSocket(`chrome-extension://${'f'.repeat(32)}`), /403/);
+
+    const unauthenticated = new WebSocket(bridgeUrl, {
+        origin: `chrome-extension://${extensionId}`,
+    });
+    unauthenticated.once('open', () => unauthenticated.send(JSON.stringify({
+        type: 'hello',
+        protocol: 1,
+        extensionId,
+        token: 'wrong-token',
+    })));
+    const [code] = await waitForClose(unauthenticated);
+    assert.equal(code, 1008);
+
+    const extension = await connectExtension(extensionId, 'test-token-with-at-least-32-bytes');
+    t.after(() => extension.close());
+    assert.equal(extension.readyState, WebSocket.OPEN);
+});
+
 test('MCP server lists tools and reports a disconnected extension', async t => {
     const transport = new StdioClientTransport({
         command: process.execPath,
@@ -124,6 +175,29 @@ function connectWebSocket(origin) {
             socket.close();
             resolve();
         });
+        socket.once('error', reject);
+    });
+}
+
+function connectExtension(extensionId, token) {
+    return new Promise((resolve, reject) => {
+        const socket = new WebSocket(bridgeUrl, {
+            origin: `chrome-extension://${extensionId}`,
+        });
+        socket.once('open', () => socket.send(JSON.stringify({
+            type: 'hello',
+            protocol: 1,
+            extensionId,
+            ...(token ? { token } : {}),
+        })));
+        waitForMessage(socket, message => message.type === 'hello').then(() => resolve(socket), reject);
+        socket.once('error', reject);
+    });
+}
+
+function waitForClose(socket) {
+    return new Promise((resolve, reject) => {
+        socket.once('close', (code, reason) => resolve([code, reason.toString()]));
         socket.once('error', reject);
     });
 }

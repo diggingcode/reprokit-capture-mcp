@@ -104,7 +104,7 @@ registerTool(
 );
 registerTool(
     'reprokit_start_new_recording',
-    'Clear a stopped session and its prior evidence so the user can record a new issue on the same tab. Requires explicit confirmation.',
+    'Clear a stopped session and its prior evidence and return it to idle so the user can start a new recording on the same tab. Requires explicit confirmation.',
     { ...sessionInput, confirm_reset: z.boolean() },
     ({ confirm_reset, ...args }) => {
         if (!confirm_reset) throw new Error('Set confirm_reset to true to clear the stopped session and its evidence.');
@@ -113,15 +113,18 @@ registerTool(
 );
 registerTool(
     'reprokit_set_capture_modes',
-    'Enable or disable timeline text events and element capture for a session.',
+    'Set capture modes for clicks and navigation, computed styles, console errors, slow network requests (at least one second), and element capture. Omitted optional modes default to false.',
     {
         ...sessionInput,
-        text: z.boolean(),
-        element: z.boolean(),
+        text: z.boolean().describe('Capture clicks, navigation, forms, and safe input metadata.'),
+        styling: z.boolean().optional().describe('Capture computed styles for interacted elements.'),
+        console: z.boolean().optional().describe('Capture console errors, uncaught errors, and rejected promises.'),
+        network: z.boolean().optional().describe('Capture slow network request metadata.'),
+        element: z.boolean().describe('Enable element capture.'),
     },
-    ({ session_id, text, element }) => bridge.request('set_capture_modes', {
+    ({ session_id, text, styling = false, console = false, network = false, element }) => bridge.request('set_capture_modes', {
         session_id,
-        modes: { text, element },
+        modes: { text, styling, console, network, element },
     }),
 );
 registerTool(
@@ -136,33 +139,33 @@ registerTool(
     {
         ...sessionInput,
         title: z.string().trim().min(1).max(160),
-        description: z.string().max(10000).optional(),
-        expected_behavior: z.string().max(10000).optional(),
-        actual_behavior: z.string().max(10000).optional(),
+        description: z.string().trim().min(1).max(10000),
+        expected_behavior: z.string().trim().min(1).max(10000),
+        actual_behavior: z.string().trim().min(1).max(10000),
     },
     extensionTool('mark_issue'),
 );
 registerTool(
     'reprokit_capture_screenshot',
-    'Capture the current viewport of the session tab. The tab must be the active tab in its window; the image is downloaded locally.',
+    'Capture the current viewport of a recording session. The tab must be active in its window; the image is downloaded locally.',
     sessionInput,
     extensionTool('capture_screenshot'),
 );
 registerTool(
     'reprokit_select_element',
-    'Start the existing element picker on the active session tab. The user must click the page element to capture it; pressing Escape cancels.',
+    'Start the existing element picker on the active recording session tab with element capture enabled. The user must click the page element to capture it; pressing Escape cancels.',
     sessionInput,
     extensionTool('select_element_interactive'),
 );
 registerTool(
     'reprokit_capture_element',
-    'Capture a supplied element description and its viewport bounds. The session tab must be active; the image is downloaded locally.',
+    'Capture a supplied element description and its viewport bounds during recording with element capture enabled. The session tab must be active; the image is downloaded locally.',
     { ...sessionInput, element: elementInput },
     extensionTool('capture_element'),
 );
 registerTool(
     'reprokit_import_evidence',
-    'Upload a user-provided PNG, JPEG, or WebP data URL to the configured Products evidence endpoint and attach it to the recording. Requires explicit confirmation.',
+    'Upload a user-provided PNG, JPEG, or WebP data URL to the configured Products evidence endpoint and attach it to an active, unpaused recording. Requires explicit confirmation.',
     {
         ...sessionInput,
         image_data: imageData,

@@ -1,6 +1,6 @@
 # Release Notes for 1.x
 
-## [Unreleased](https://github.com/diggingcode/reprokit-capture-mcp/compare/v1.0.1...release/1.0.3)
+## [Unreleased](https://github.com/diggingcode/reprokit-capture-mcp/compare/v1.0.3...1.x)
 
 ## [v1.0.3](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.3)
 
@@ -10,6 +10,10 @@
 - [1.x] Validates evidence image signatures and safe integer session IDs.
 - [1.x] Documents bridge configuration and adds security regression coverage.
 - [1.x] Removes the bundled VS Code configuration in favor of the extension's copyable configuration snippet.
+- [1.x] Synchronizes MCP capture modes with the extension, including styling, console errors, and slow network request metadata.
+- [1.x] Requires a title, description, expected behavior, and actual behavior when marking an issue.
+- [1.x] Clarifies recording-state requirements for resetting sessions, capturing evidence, and importing images.
+- [1.x] Adds regression coverage for capture mode compatibility and issue validation.
 
 ## [v1.0.1](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.1)
 

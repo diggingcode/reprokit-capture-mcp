@@ -123,6 +123,8 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
                 ? { opened: true, url: 'http://accounts.test/login?client=products&tool=reprokit-capture', tab_id: 42 }
                 : message.method === 'open_register'
                 ? { opened: true, url: 'http://accounts.test/register?client=products&tool=reprokit-capture', tab_id: 43 }
+                : message.method === 'set_capture_modes'
+                ? { modes: message.params.modes }
                 : { sessions: [{ session_id: 17, status: 'recording' }] };
             extension.send(JSON.stringify({
                 type: 'response',
@@ -160,6 +162,24 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
     const commandList = JSON.parse(commands.content[0].text).commands;
     assert.ok(commandList.some(command => command.name === 'reprokit_create_account'));
     assert.ok(commandList.some(command => command.name === 'reprokit_list_commands'));
+    const modes = { text: true, styling: true, console: true, network: true, element: false };
+    const updatedModes = await client.callTool({
+        name: 'reprokit_set_capture_modes',
+        arguments: { session_id: 17, ...modes },
+    });
+    assert.deepEqual(JSON.parse(updatedModes.content[0].text), { modes });
+    const legacyModes = await client.callTool({
+        name: 'reprokit_set_capture_modes',
+        arguments: { session_id: 17, text: true, element: true },
+    });
+    assert.deepEqual(JSON.parse(legacyModes.content[0].text), {
+        modes: { text: true, styling: false, console: false, network: false, element: true },
+    });
+    const incompleteIssue = await client.callTool({
+        name: 'reprokit_mark_issue',
+        arguments: { session_id: 17, title: 'Example issue' },
+    });
+    assert.equal(incompleteIssue.isError, true);
     const unconfirmed = await client.callTool({
         name: 'reprokit_send_to_agent',
         arguments: { session_id: 17, confirm_send: false },

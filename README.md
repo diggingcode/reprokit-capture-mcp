@@ -29,13 +29,34 @@ MCP is off by default, so normal extension use makes no localhost connection att
 
 - **Browser account access:** `reprokit_open_login` opens the configured Products sign-in page and `reprokit_create_account` opens account creation.
 - **Command discovery:** `reprokit_list_commands` returns every ReproKit command registered by this MCP server.
-- **Sessions and recording:** `reprokit_list_sessions`, `reprokit_get_session`, `reprokit_start_recording`, `reprokit_pause_recording`, `reprokit_resume_recording`, `reprokit_stop_recording`, `reprokit_start_new_recording`, and `reprokit_set_capture_modes` list or inspect initialized sessions, control recordings, and toggle text-event or element capture.
+- **Sessions and recording:** `reprokit_list_sessions`, `reprokit_get_session`, `reprokit_start_recording`, `reprokit_pause_recording`, `reprokit_resume_recording`, `reprokit_stop_recording`, `reprokit_start_new_recording`, and `reprokit_set_capture_modes` list or inspect initialized sessions, control recordings, and configure clicks and navigation (`text`), computed styles (`styling`), console errors (`console`), slow network request metadata (`network`), and element capture (`element`).
 - **Notes and issues:** `reprokit_add_note` adds timeline notes; `reprokit_mark_issue` records an issue with expected and actual behavior.
 - **Capture and evidence:** `reprokit_capture_screenshot` captures the active tab's viewport; `reprokit_select_element` starts interactive selection; `reprokit_capture_element` captures a supplied element description; `reprokit_import_evidence` uploads an image; `reprokit_update_evidence_note` updates its description; and `reprokit_delete_evidence` removes evidence.
 - **Reports and exports:** `reprokit_get_report`, `reprokit_get_ai_prompt`, and `reprokit_get_image_links` return report content; `reprokit_download_report` and `reprokit_download_session_json` download data through Chrome; `reprokit_download_context_package` downloads a ZIP with the report, prompt, session data, evidence links, and available screenshots.
 - **Configured agent:** `reprokit_send_to_agent` sends session data and evidence links to the agent configured in Products. It requires explicit confirmation.
 
-Starting a new recording requires confirmation because it clears the stopped session and its evidence. Evidence uploads and deletions also require confirmation.
+### Capture modes
+
+`reprokit_set_capture_modes` accepts a `session_id` and five boolean settings:
+
+| Setting | Records | Required |
+| --- | --- | --- |
+| `text` | Clicks, navigation, forms, and safe input metadata | Yes |
+| `styling` | Computed styles of interacted elements | No |
+| `console` | Console errors, uncaught errors, and rejected promises | No |
+| `network` | Metadata for requests taking at least one second | No |
+| `element` | Element capture | Yes |
+
+Omitted optional modes default to `false`, preserving compatibility with callers that provide only `text` and `element`.
+
+### Recording and evidence requirements
+
+- `reprokit_mark_issue` requires an active recording and non-empty `title`, `description`, `expected_behavior`, and `actual_behavior` fields.
+- Screenshots require an active recording and the session tab to be active. Element capture also requires the element capture mode to be enabled.
+- Evidence imports require an active, unpaused recording, a PNG, JPEG, or WebP data URL, and `confirm_upload: true`.
+- Evidence notes and deletion are available before the recording stops. Deletion requires `confirm_delete: true`.
+- `reprokit_start_new_recording` requires a stopped session and `confirm_reset: true`. It clears prior evidence and returns the session to idle; call `reprokit_start_recording` to begin again.
+- Sending session data to the configured agent requires `confirm_send: true`.
 
 ## Bridge security
 

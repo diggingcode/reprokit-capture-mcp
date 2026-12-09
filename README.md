@@ -1,41 +1,147 @@
 # ReproKit Capture MCP
 
-Standalone MCP server for the ReproKit Capture Chrome extension.
+Connect the ReproKit Capture Chrome extension to your MCP-compatible editor or AI assistant to manage recordings, capture evidence, and retrieve session reports.
+
+## Contents
+
+- [Requirements](#requirements)
+- [Configure your MCP client](#configure-your-mcp-client)
+- [Getting started](#getting-started)
+- [Available tools](#available-tools)
+- [Capture modes](#capture-modes)
+- [Recording and evidence requirements](#recording-and-evidence-requirements)
+- [Bridge security](#bridge-security)
+- [Local development](#local-development)
 
 ## Requirements
 
 - Node.js 20+
 - The ReproKit Capture extension loaded in Chrome
 
-## Run locally
+## Configure your MCP client
 
-Install dependencies in this project folder:
+Choose your client below. Each configuration runs the published package with `npx` over standard input/output (stdio), so no global installation is required.
 
-```powershell
-npm install
+### VS Code
+
+Add this to `.vscode/mcp.json` in your project:
+
+```json
+{
+  "servers": {
+    "reprokit": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@diggingcode/reprokit-capture-mcp"]
+    }
+  }
+}
 ```
 
-In VS Code, use the MCP configuration snippet from the ReproKit extension's settings to configure the `reprokit` server. Other MCP clients can launch `server.js` with Node.js. For local development, the server starts with:
+### Cursor and Antigravity
 
-```powershell
-npm start
+Add this to `.cursor/mcp.json` for Cursor or `~/.gemini/config/mcp_config.json` for Antigravity:
+
+```json
+{
+  "mcpServers": {
+    "reprokit": {
+      "command": "npx",
+      "args": ["-y", "@diggingcode/reprokit-capture-mcp"]
+    }
+  }
+}
 ```
 
-Open an HTTP or HTTPS page in Chrome and click the ReproKit extension icon to initialize the tab. Then use the `reprokit_*` MCP tools from VS Code.
+### Claude Code
 
-MCP is off by default, so normal extension use makes no localhost connection attempt. Start this server, then open **Settings** with the gear in the ReproKit panel and enable **MCP bridge** before using these tools. Disable it there when you are finished. The settings popover also has a copyable VS Code config snippet.
+Run this command in your terminal:
+
+```powershell
+claude mcp add reprokit -- npx -y @diggingcode/reprokit-capture-mcp
+```
+
+### Codex
+
+Add this to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.reprokit]
+command = "npx"
+args = ["-y", "@diggingcode/reprokit-capture-mcp"]
+```
+
+> **Windows:** If your client cannot spawn `npx`, use `npx.cmd` instead in the configuration.
+
+## Getting started
+
+1. Configure your MCP client using one of the examples above and start the server through that client.
+2. Open an HTTP or HTTPS page in Chrome.
+3. Click the ReproKit extension icon to initialize the tab.
+4. Open **Settings** (gear icon) in the ReproKit panel and enable **MCP bridge**.
+5. Use the `reprokit_*` tools from your configured client.
+
+MCP is disabled by default, so normal extension use does not attempt to connect to localhost. Disable **MCP bridge** when you are finished. The settings popover also provides a copyable VS Code configuration.
 
 ## Available tools
 
-- **Browser account access:** `reprokit_open_login` opens the configured Products sign-in page and `reprokit_create_account` opens account creation.
-- **Command discovery:** `reprokit_list_commands` returns every ReproKit command registered by this MCP server.
-- **Sessions and recording:** `reprokit_list_sessions`, `reprokit_get_session`, `reprokit_start_recording`, `reprokit_pause_recording`, `reprokit_resume_recording`, `reprokit_stop_recording`, `reprokit_start_new_recording`, and `reprokit_set_capture_modes` list or inspect initialized sessions, control recordings, and configure clicks and navigation (`text`), computed styles (`styling`), console errors (`console`), slow network request metadata (`network`), and element capture (`element`).
-- **Notes and issues:** `reprokit_add_note` adds timeline notes; `reprokit_mark_issue` records an issue with expected and actual behavior.
-- **Capture and evidence:** `reprokit_capture_screenshot` captures the active tab's viewport; `reprokit_select_element` starts interactive selection; `reprokit_capture_element` captures a supplied element description; `reprokit_import_evidence` uploads an image; `reprokit_update_evidence_note` updates its description; and `reprokit_delete_evidence` removes evidence.
-- **Reports and exports:** `reprokit_get_report`, `reprokit_get_ai_prompt`, and `reprokit_get_image_links` return report content; `reprokit_download_report` and `reprokit_download_session_json` download data through Chrome; `reprokit_download_context_package` downloads a ZIP with the report, prompt, session data, evidence links, and available screenshots.
-- **Configured agent:** `reprokit_send_to_agent` sends session data and evidence links to the agent configured in Products. It requires explicit confirmation.
+### Account access and discovery
 
-### Capture modes
+| Command | Description |
+| --- | --- |
+| `reprokit_open_login` | Open the configured Products sign-in page. |
+| `reprokit_create_account` | Open the account creation page. |
+| `reprokit_list_commands` | List all registered ReproKit commands. |
+
+### Sessions and recording
+
+| Command | Description |
+| --- | --- |
+| `reprokit_list_sessions` | List initialized sessions. |
+| `reprokit_get_session` | Inspect a session. |
+| `reprokit_start_recording` | Start recording a session. |
+| `reprokit_pause_recording` | Pause an active recording. |
+| `reprokit_resume_recording` | Resume a paused recording. |
+| `reprokit_stop_recording` | Stop a recording. |
+| `reprokit_start_new_recording` | Reset a stopped session for a new recording. |
+| `reprokit_set_capture_modes` | Configure the [capture modes](#capture-modes). |
+
+### Notes and issues
+
+| Command | Description |
+| --- | --- |
+| `reprokit_add_note` | Add a timeline note. |
+| `reprokit_mark_issue` | Record an issue with expected and actual behavior. |
+
+### Capture and evidence
+
+| Command | Description |
+| --- | --- |
+| `reprokit_capture_screenshot` | Capture the active tab's viewport. |
+| `reprokit_select_element` | Start interactive element selection. |
+| `reprokit_capture_element` | Capture a supplied element description. |
+| `reprokit_import_evidence` | Upload an image as evidence. |
+| `reprokit_update_evidence_note` | Update an evidence description. |
+| `reprokit_delete_evidence` | Remove evidence. |
+
+### Reports and exports
+
+| Command | Description |
+| --- | --- |
+| `reprokit_get_report` | Retrieve the session report. |
+| `reprokit_get_ai_prompt` | Retrieve the AI prompt. |
+| `reprokit_get_image_links` | Retrieve evidence image links. |
+| `reprokit_download_report` | Download the report through Chrome. |
+| `reprokit_download_session_json` | Download session JSON through Chrome. |
+| `reprokit_download_context_package` | Download a ZIP containing the report, prompt, session data, evidence links, and available screenshots. |
+
+### Agent integration
+
+| Command | Description |
+| --- | --- |
+| `reprokit_send_to_agent` | Send session data and evidence links to the agent configured in Products, with explicit confirmation. |
+
+## Capture modes
 
 `reprokit_set_capture_modes` accepts a `session_id` and five boolean settings:
 
@@ -49,7 +155,7 @@ MCP is off by default, so normal extension use makes no localhost connection att
 
 Omitted optional modes default to `false`, preserving compatibility with callers that provide only `text` and `element`.
 
-### Recording and evidence requirements
+## Recording and evidence requirements
 
 - `reprokit_mark_issue` requires an active recording and non-empty `title`, `description`, `expected_behavior`, and `actual_behavior` fields.
 - Screenshots require an active recording and the session tab to be active. Element capture also requires the element capture mode to be enabled.
@@ -66,7 +172,23 @@ For defense in depth, set `REPROKIT_EXTENSION_ID` to the expected 32-character C
 
 Deployments that configure the extension to send a shared token in its `hello` message can also set `REPROKIT_BRIDGE_TOKEN`. When set, the bridge rejects connections that do not provide the same token. The token must be at least 32 bytes; keep it secret and generate it with a cryptographically secure random generator.
 
-## Tests
+## Local development
+
+To run the server from this repository, first install its dependencies:
+
+```powershell
+npm install
+```
+
+Start the local server:
+
+```powershell
+npm start
+```
+
+### Tests
+
+Run the test suite:
 
 ```powershell
 npm test

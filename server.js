@@ -113,18 +113,19 @@ registerTool(
 );
 registerTool(
     'reprokit_set_capture_modes',
-    'Set capture modes for clicks and navigation, computed styles, console errors, slow network requests (at least one second), and element capture. Omitted optional modes default to false.',
+    'Set capture modes for clicks and navigation, computed styles, console errors, network requests, automatic server error detection, and element capture. Omitted optional modes default to false.',
     {
         ...sessionInput,
         text: z.boolean().describe('Capture clicks, navigation, forms, and safe input metadata.'),
         styling: z.boolean().optional().describe('Capture computed styles for interacted elements.'),
         console: z.boolean().optional().describe('Capture console errors, uncaught errors, and rejected promises.'),
-        network: z.boolean().optional().describe('Capture slow network request metadata.'),
+        network: z.boolean().optional().describe('Capture slow network requests and HTTP failures when the browser exposes their status.'),
+        server_error: z.boolean().optional().describe('Record main-page HTTP 5xx errors and offer screenshot review.'),
         element: z.boolean().describe('Enable element capture.'),
     },
-    ({ session_id, text, styling = false, console = false, network = false, element }) => bridge.request('set_capture_modes', {
+    ({ session_id, text, styling = false, console = false, network = false, server_error = false, element }) => bridge.request('set_capture_modes', {
         session_id,
-        modes: { text, styling, console, network, element },
+        modes: { text, styling, console, network, server_error, element },
     }),
 );
 registerTool(

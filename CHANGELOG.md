@@ -1,6 +1,10 @@
 # Release Notes for 1.x
 
-## [Unreleased](https://github.com/diggingcode/reprokit-capture-mcp/compare/v1.0.3...1.x)
+## [Unreleased](https://github.com/diggingcode/reprokit-capture-mcp/compare/v1.0.4...1.x)
+
+## [v1.0.4](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.4)
+
+- [1.x] Adds the server error detection capture mode and documents HTTP failure recording.
 
 ## [v1.0.3](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.3)
 

@@ -143,14 +143,15 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 
 ## Capture modes
 
-`reprokit_set_capture_modes` accepts a `session_id` and five boolean settings:
+`reprokit_set_capture_modes` accepts a `session_id` and six boolean settings:
 
 | Setting | Records | Required |
 | --- | --- | --- |
 | `text` | Clicks, navigation, forms, and safe input metadata | Yes |
 | `styling` | Computed styles of interacted elements | No |
 | `console` | Console errors, uncaught errors, and rejected promises | No |
-| `network` | Metadata for requests taking at least one second | No |
+| `network` | Slow requests and HTTP failures exposed by the browser | No |
+| `server_error` | Main-page HTTP 5xx errors, including screenshot review | No |
 | `element` | Element capture | Yes |
 
 Omitted optional modes default to `false`, preserving compatibility with callers that provide only `text` and `element`.

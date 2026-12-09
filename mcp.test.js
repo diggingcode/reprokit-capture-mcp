@@ -162,7 +162,7 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
     const commandList = JSON.parse(commands.content[0].text).commands;
     assert.ok(commandList.some(command => command.name === 'reprokit_create_account'));
     assert.ok(commandList.some(command => command.name === 'reprokit_list_commands'));
-    const modes = { text: true, styling: true, console: true, network: true, element: false };
+    const modes = { text: true, styling: true, console: true, network: true, server_error: true, element: false };
     const updatedModes = await client.callTool({
         name: 'reprokit_set_capture_modes',
         arguments: { session_id: 17, ...modes },
@@ -173,7 +173,7 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
         arguments: { session_id: 17, text: true, element: true },
     });
     assert.deepEqual(JSON.parse(legacyModes.content[0].text), {
-        modes: { text: true, styling: false, console: false, network: false, element: true },
+        modes: { text: true, styling: false, console: false, network: false, server_error: false, element: true },
     });
     const incompleteIssue = await client.callTool({
         name: 'reprokit_mark_issue',

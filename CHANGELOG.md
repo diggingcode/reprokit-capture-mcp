@@ -5,6 +5,9 @@
 ## [v1.0.4](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.4)
 
 - [1.x] Adds the server error detection capture mode and documents HTTP failure recording.
+- [1.x] Adds MCP control for automatic main-page server-error detection and screenshot review.
+- [1.x] Preserves existing capture modes when an MCP client omits them from an update.
+- [1.x] Documents slow and failed HTTP request metadata exposed through the network capture mode.
 
 ## [v1.0.3](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.3)
 

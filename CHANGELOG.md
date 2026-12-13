@@ -1,6 +1,8 @@
 # Release Notes for 1.x
 
-## [Unreleased](https://github.com/diggingcode/reprokit-capture-mcp/compare/v1.0.4...1.x)
+## [Unreleased](https://github.com/diggingcode/reprokit-capture-mcp/compare/v1.0.5...1.x)
+
+## [v1.0.5](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.5)
 
 - [1.x] Adds confirmed session email delivery through the signed-in user's Products SMTP profile.
 

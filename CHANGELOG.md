@@ -2,6 +2,8 @@
 
 ## [Unreleased](https://github.com/diggingcode/reprokit-capture-mcp/compare/v1.0.4...1.x)
 
+- [1.x] Adds confirmed session email delivery through the signed-in user's Products SMTP profile.
+
 ## [v1.0.4](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.4)
 
 - [1.x] Adds the server error detection capture mode and documents HTTP failure recording.

@@ -265,6 +265,19 @@ registerTool(
     },
 );
 registerTool(
+    'reprokit_send_session_email',
+    'Email the Markdown report and structured session data to up to 20 recipients through the signed-in user\'s SMTP profile in Products. This transmits session data externally and requires explicit confirmation.',
+    {
+        ...sessionInput,
+        recipients: z.array(z.string().trim().email().max(254)).min(1).max(20),
+        confirm_send: z.boolean(),
+    },
+    ({ confirm_send, ...args }) => {
+        if (!confirm_send) throw new Error('Set confirm_send to true to email this session through your SMTP profile.');
+        return bridge.request('send_session_email', args);
+    },
+);
+registerTool(
     'reprokit_list_commands',
     'List all ReproKit commands registered by this MCP server.',
     {},

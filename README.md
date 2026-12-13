@@ -135,11 +135,12 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 | `reprokit_download_session_json` | Download session JSON through Chrome. |
 | `reprokit_download_context_package` | Download a ZIP containing the report, prompt, session data, evidence links, and available screenshots. |
 
-### Agent integration
+### External delivery
 
 | Command | Description |
 | --- | --- |
 | `reprokit_send_to_agent` | Send session data and evidence links to the agent configured in Products, with explicit confirmation. |
+| `reprokit_send_session_email` | Send the report and structured session data to up to 20 recipients through the signed-in user's SMTP profile, with explicit confirmation. |
 
 ## Capture modes
 
@@ -164,6 +165,7 @@ Modes omitted by the client keep their current values in the extension. This let
 - Evidence notes and deletion are available before the recording stops. Deletion requires `confirm_delete: true`.
 - `reprokit_start_new_recording` requires a stopped session and `confirm_reset: true`. It clears prior evidence and returns the session to idle; call `reprokit_start_recording` to begin again.
 - Sending session data to the configured agent requires `confirm_send: true`.
+- Emailing a session requires one to 20 valid `recipients` and `confirm_send: true`.
 
 ## Bridge security
 

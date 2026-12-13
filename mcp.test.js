@@ -107,18 +107,21 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
     assert.ok(tools.some(tool => tool.name === 'reprokit_list_commands'));
     assert.ok(tools.some(tool => tool.name === 'reprokit_select_element'));
     assert.ok(tools.some(tool => tool.name === 'reprokit_send_to_agent'));
-    assert.equal(tools.length, 26);
+    assert.ok(tools.some(tool => tool.name === 'reprokit_send_session_email'));
+    assert.equal(tools.length, 27);
 
     const disconnected = await client.callTool({ name: 'reprokit_list_sessions', arguments: {} });
     assert.equal(disconnected.isError, true);
     assert.match(disconnected.content[0].text, /not connected/i);
 
+    const extensionRequests = [];
     const extension = new WebSocket(bridgeUrl, {
         origin: `chrome-extension://${'b'.repeat(32)}`,
     });
     extension.on('message', data => {
         const message = JSON.parse(data.toString());
         if (message.type === 'request') {
+            extensionRequests.push(message);
             const result = message.method === 'open_login'
                 ? { opened: true, url: 'http://accounts.test/login?client=products&tool=reprokit-capture', tab_id: 42 }
                 : message.method === 'open_register'
@@ -193,6 +196,28 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
     });
     assert.equal(unconfirmed.isError, true);
     assert.match(unconfirmed.content[0].text, /confirm_send/i);
+    const unconfirmedEmail = await client.callTool({
+        name: 'reprokit_send_session_email',
+        arguments: {
+            session_id: 17,
+            recipients: ['developer@example.com'],
+            confirm_send: false,
+        },
+    });
+    assert.equal(unconfirmedEmail.isError, true);
+    assert.match(unconfirmedEmail.content[0].text, /confirm_send/i);
+    await client.callTool({
+        name: 'reprokit_send_session_email',
+        arguments: {
+            session_id: 17,
+            recipients: ['developer@example.com', 'team@example.com'],
+            confirm_send: true,
+        },
+    });
+    assert.ok(extensionRequests.some(message => message.method === 'send_session_email'
+        && message.params.session_id === 17
+        && message.params.recipients.join(',') === 'developer@example.com,team@example.com'
+        && message.params.confirm_send === undefined));
 });
 
 function connectWebSocket(origin) {

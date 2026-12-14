@@ -108,6 +108,9 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
     assert.ok(tools.some(tool => tool.name === 'reprokit_select_element'));
     assert.ok(tools.some(tool => tool.name === 'reprokit_send_to_agent'));
     assert.ok(tools.some(tool => tool.name === 'reprokit_send_session_email'));
+    assert.match(tools.find(tool => tool.name === 'reprokit_start_recording').description, /100 console errors.*without requiring a refresh/i);
+    assert.match(tools.find(tool => tool.name === 'reprokit_stop_recording').description, /Export session panel at the top/i);
+    assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.console.description, /100 errors already seen/i);
     assert.equal(tools.length, 27);
 
     const disconnected = await client.callTool({ name: 'reprokit_list_sessions', arguments: {} });
@@ -185,6 +188,16 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
     assert.deepEqual(JSON.parse(legacyModes.content[0].text), {
         modes: { text: true, element: true },
     });
+    await client.callTool({
+        name: 'reprokit_start_recording',
+        arguments: { session_id: 17 },
+    });
+    await client.callTool({
+        name: 'reprokit_stop_recording',
+        arguments: { session_id: 17 },
+    });
+    assert.ok(extensionRequests.some(message => message.method === 'start_recording' && message.params.session_id === 17));
+    assert.ok(extensionRequests.some(message => message.method === 'stop_recording' && message.params.session_id === 17));
     const incompleteIssue = await client.callTool({
         name: 'reprokit_mark_issue',
         arguments: { session_id: 17, title: 'Example issue' },

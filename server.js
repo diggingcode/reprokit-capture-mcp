@@ -80,7 +80,7 @@ registerTool(
 );
 registerTool(
     'reprokit_start_recording',
-    'Start recording in a session the user already initialized from the browser toolbar.',
+    'Start recording in a session the user already initialized from the browser toolbar. When console capture is enabled, the extension includes up to 100 console errors already seen on the current page without requiring a refresh.',
     sessionInput,
     extensionTool('start_recording'),
 );
@@ -98,7 +98,7 @@ registerTool(
 );
 registerTool(
     'reprokit_stop_recording',
-    'Stop recording and finalize its evidence for an existing ReproKit session.',
+    'Stop recording, finalize its evidence, and open the browser Export session panel at the top for an existing ReproKit session.',
     sessionInput,
     extensionTool('stop_recording'),
 );
@@ -118,7 +118,7 @@ registerTool(
         ...sessionInput,
         text: z.boolean().optional().describe('Capture clicks, navigation, forms, and safe input metadata.'),
         styling: z.boolean().optional().describe('Capture computed styles for interacted elements.'),
-        console: z.boolean().optional().describe('Capture console errors, uncaught errors, and rejected promises.'),
+        console: z.boolean().optional().describe('Capture console errors, uncaught errors, and rejected promises, including up to 100 errors already seen on the current page when recording starts.'),
         network: z.boolean().optional().describe('Capture slow requests and HTTP 4xx or 5xx failure metadata.'),
         server_error: z.boolean().optional().describe('Detect main-page HTTP 5xx errors for screenshot review.'),
         element: z.boolean().optional().describe('Enable element capture.'),

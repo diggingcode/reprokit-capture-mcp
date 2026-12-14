@@ -99,10 +99,10 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 | --- | --- |
 | `reprokit_list_sessions` | List initialized sessions. |
 | `reprokit_get_session` | Inspect a session. |
-| `reprokit_start_recording` | Start recording a session. |
+| `reprokit_start_recording` | Start recording a session and include buffered page errors when console capture is enabled. |
 | `reprokit_pause_recording` | Pause an active recording. |
 | `reprokit_resume_recording` | Resume a paused recording. |
-| `reprokit_stop_recording` | Stop a recording. |
+| `reprokit_stop_recording` | Stop a recording and open the Export session panel at the top. |
 | `reprokit_start_new_recording` | Reset a stopped session for a new recording. |
 | `reprokit_set_capture_modes` | Configure the [capture modes](#capture-modes). |
 
@@ -150,12 +150,14 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 | --- | --- | --- |
 | `text` | Clicks, navigation, forms, and safe input metadata | No |
 | `styling` | Computed styles of interacted elements | No |
-| `console` | Console errors, uncaught errors, and rejected promises | No |
+| `console` | Console errors, uncaught errors, and rejected promises, including up to 100 errors already seen on the current page before recording starts | No |
 | `network` | Metadata for requests taking at least one second and HTTP 4xx or 5xx failures | No |
 | `server_error` | Main-page HTTP 5xx detection and screenshot review | No |
 | `element` | Element capture | No |
 
 Modes omitted by the client keep their current values in the extension. This lets a client change one capture mode without resetting the others.
+
+When MCP starts a recording with `console` enabled, buffered errors are captured without refreshing the page. Errors emitted while the recording is paused remain excluded.
 
 ## Recording and evidence requirements
 

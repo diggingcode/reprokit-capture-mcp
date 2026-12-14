@@ -5,6 +5,7 @@
 ## [v1.0.5](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.5)
 
 - [1.x] Adds confirmed session email delivery through the signed-in user's Products SMTP profile.
+- [1.x] Documents buffered console-error capture on MCP recording starts and the Export panel's top position after MCP recording stops, with tool-metadata regression coverage.
 
 ## [v1.0.4](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.4)
 

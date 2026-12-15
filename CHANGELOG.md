@@ -1,6 +1,13 @@
 # Release Notes for 1.x
 
-## [Unreleased](https://github.com/diggingcode/reprokit-capture-mcp/compare/v1.0.5...1.x)
+## [Unreleased](https://github.com/diggingcode/reprokit-capture-mcp/compare/v1.0.6...1.x)
+
+## [v1.0.6](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.6)
+
+- [1.x] Exposes the extension's debugging-first session data through MCP session, report, prompt, download, email, and agent workflows, prioritizing reported issues, actionable diagnostics, replay and reproduction context, visual evidence, and supporting notes.
+- [1.x] Documents structured JavaScript errors and privacy-safe network details, including stacks, source and build context, request methods, URLs, durations, statuses, and selected headers while excluding credentials, cookies, API keys, and bodies.
+- [1.x] Finalizes performance metrics and chronological event-based replay automatically when MCP stops a recording, including navigation timings, Web Vitals, long tasks, resource totals, viewport, connection type, and active duration.
+- [1.x] Aligns package and server metadata with ReproKit Capture extension v1.0.6 and documents the compatible extension requirement.
 
 ## [v1.0.5](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.5)
 

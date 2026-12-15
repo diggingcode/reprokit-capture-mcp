@@ -9,6 +9,7 @@ Connect the ReproKit Capture Chrome extension to your MCP-compatible editor or A
 - [Getting started](#getting-started)
 - [Available tools](#available-tools)
 - [Capture modes](#capture-modes)
+- [Structured debugging output](#structured-debugging-output)
 - [Recording and evidence requirements](#recording-and-evidence-requirements)
 - [Bridge security](#bridge-security)
 - [Local development](#local-development)
@@ -16,7 +17,7 @@ Connect the ReproKit Capture Chrome extension to your MCP-compatible editor or A
 ## Requirements
 
 - Node.js 20+
-- The ReproKit Capture extension loaded in Chrome
+- ReproKit Capture extension v1.0.6 or later loaded in Chrome
 
 ## Configure your MCP client
 
@@ -98,11 +99,11 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 | Command | Description |
 | --- | --- |
 | `reprokit_list_sessions` | List initialized sessions. |
-| `reprokit_get_session` | Inspect a session. |
+| `reprokit_get_session` | Inspect prioritized issues, diagnostics, replay, interactions, evidence, and notes. |
 | `reprokit_start_recording` | Start recording a session and include buffered page errors when console capture is enabled. |
 | `reprokit_pause_recording` | Pause an active recording. |
 | `reprokit_resume_recording` | Resume a paused recording. |
-| `reprokit_stop_recording` | Stop a recording and open the Export session panel at the top. |
+| `reprokit_stop_recording` | Capture final performance metrics, finalize replay, stop recording, and open the Export session panel at the top. |
 | `reprokit_start_new_recording` | Reset a stopped session for a new recording. |
 | `reprokit_set_capture_modes` | Configure the [capture modes](#capture-modes). |
 
@@ -128,11 +129,11 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 
 | Command | Description |
 | --- | --- |
-| `reprokit_get_report` | Retrieve the session report. |
-| `reprokit_get_ai_prompt` | Retrieve the AI prompt. |
+| `reprokit_get_report` | Retrieve the debugging-first session report. |
+| `reprokit_get_ai_prompt` | Retrieve the AI prompt with prioritized diagnostics, replay, and evidence. |
 | `reprokit_get_image_links` | Retrieve evidence image links. |
 | `reprokit_download_report` | Download the report through Chrome. |
-| `reprokit_download_session_json` | Download session JSON through Chrome. |
+| `reprokit_download_session_json` | Download structured diagnostics, performance metrics, and synchronized replay through Chrome. |
 | `reprokit_download_context_package` | Download a ZIP containing the report, prompt, session data, evidence links, and available screenshots. |
 
 ### External delivery
@@ -150,14 +151,35 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 | --- | --- | --- |
 | `text` | Clicks, navigation, forms, and safe input metadata | No |
 | `styling` | Computed styles of interacted elements | No |
-| `console` | Console errors, uncaught errors, and rejected promises, including up to 100 errors already seen on the current page before recording starts | No |
-| `network` | Metadata for requests taking at least one second and HTTP 4xx or 5xx failures | No |
+| `console` | Structured console errors, uncaught errors, and rejected promises with stacks and source/build context, including up to 100 errors already seen on the current page before recording starts | No |
+| `network` | URL, actual method when known, status, duration, and selected safe headers for requests taking at least one second and HTTP 4xx or 5xx failures | No |
 | `server_error` | Main-page HTTP 5xx detection and screenshot review | No |
 | `element` | Element capture | No |
 
 Modes omitted by the client keep their current values in the extension. This lets a client change one capture mode without resetting the others.
 
 When MCP starts a recording with `console` enabled, buffered errors are captured without refreshing the page. Errors emitted while the recording is paused remain excluded.
+
+Performance collection and replay finalization do not require a separate capture mode. When a recording stops, the extension records the current document's navigation timings, Web Vitals, long tasks, resource totals, viewport, connection type, and active recording duration before finalizing the session.
+
+## Structured debugging output
+
+These structured diagnostics and replay fields require ReproKit Capture extension v1.0.6 or later. Older extension versions can still connect, but their session responses omit fields they do not capture.
+
+`reprokit_get_session` and the JSON exports follow a debugging-first order:
+
+1. Reported issues
+2. Actionable diagnostics: console errors, 5xx failures, 4xx/network failures, performance metrics, then slow requests
+3. Synchronized replay
+4. Interaction timeline
+5. Visual evidence
+6. Supporting notes
+
+Console diagnostics can contain `error_type`, `stack`, `generated_location`, an optional verified `original_location`, and `build` metadata. Original source locations appear only when the extension receives a real source-map resolution; they are never guessed.
+
+Network diagnostics can contain `url`, `method`, `status`, `duration_ms`, `request_headers`, and `response_headers`. Only allowlisted debugging headers such as content type, request IDs, trace context, cache information, retry hints, and server timing are retained. Authorization, cookies, API keys, and request or response bodies are excluded. Browser and CORS restrictions may limit available response headers, and timing-only resource entries omit methods and headers that the browser does not expose.
+
+The `replay` value is a chronological, timestamp-offset event stream assembled from captured interactions, errors, requests, and performance data. It is structured data rather than screen-recording video and retains the extension's existing input and URL privacy protections.
 
 ## Recording and evidence requirements
 

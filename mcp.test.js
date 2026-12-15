@@ -100,6 +100,7 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
     t.after(() => client.close());
 
     await client.connect(transport);
+    assert.equal(client.getServerVersion()?.version, '1.0.6');
     const { tools } = await client.listTools();
     assert.ok(tools.some(tool => tool.name === 'reprokit_list_sessions'));
     assert.ok(tools.some(tool => tool.name === 'reprokit_open_login'));
@@ -109,8 +110,15 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
     assert.ok(tools.some(tool => tool.name === 'reprokit_send_to_agent'));
     assert.ok(tools.some(tool => tool.name === 'reprokit_send_session_email'));
     assert.match(tools.find(tool => tool.name === 'reprokit_start_recording').description, /100 console errors.*without requiring a refresh/i);
-    assert.match(tools.find(tool => tool.name === 'reprokit_stop_recording').description, /Export session panel at the top/i);
-    assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.console.description, /100 errors already seen/i);
+    assert.match(tools.find(tool => tool.name === 'reprokit_get_session').description, /actionable diagnostics.*synchronized replay/i);
+    assert.match(tools.find(tool => tool.name === 'reprokit_get_session').description, /safe request and response headers.*performance metrics/i);
+    assert.match(tools.find(tool => tool.name === 'reprokit_stop_recording').description, /final performance snapshot.*Export session panel at the top/i);
+    assert.match(tools.find(tool => tool.name === 'reprokit_get_report').description, /reported issues.*actionable diagnostics.*replay.*visual evidence.*supporting notes/i);
+    assert.match(tools.find(tool => tool.name === 'reprokit_download_session_json').description, /performance summary.*synchronized replay/i);
+    assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').description, /Performance summaries and replay finalization are automatic/i);
+    assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.console.description, /error type.*stack.*generated location.*build metadata/i);
+    assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.network.description, /URL.*actual method.*safe diagnostic headers/i);
+    assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.network.description, /Credentials, cookies, API keys, and bodies are excluded/i);
     assert.equal(tools.length, 27);
 
     const disconnected = await client.callTool({ name: 'reprokit_list_sessions', arguments: {} });
@@ -118,6 +126,40 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
     assert.match(disconnected.content[0].text, /not connected/i);
 
     const extensionRequests = [];
+    const structuredSession = {
+        title: 'Checkout failure',
+        diagnostics: {
+            console_errors: [{
+                event_type: 'console_error',
+                payload: {
+                    error_type: 'TypeError',
+                    stack: 'TypeError: failure\n    at checkout.js:1:20',
+                    generated_location: { url: 'https://example.com/checkout.js', line: 1, column: 20 },
+                    build: { id: 'build-123', commit: 'abc123', environment: 'production' },
+                },
+            }],
+            failed_requests: [{
+                event_type: 'failed_network',
+                payload: {
+                    url: 'https://example.com/api/orders',
+                    method: 'POST',
+                    status: 503,
+                    duration_ms: 1840,
+                    request_headers: { 'x-request-id': 'req-123' },
+                    response_headers: { 'retry-after': '10' },
+                },
+            }],
+            performance: [{
+                event_type: 'performance_summary',
+                payload: { web_vitals: { lcp_ms: 2850, cls: 0.18, inp_ms: 310 } },
+            }],
+        },
+        replay: {
+            started_at: '2026-12-15T12:00:00.000Z',
+            duration_ms: 5000,
+            events: [{ offset_ms: 1200, type: 'click', payload: { text: 'Checkout' } }],
+        },
+    };
     const extension = new WebSocket(bridgeUrl, {
         origin: `chrome-extension://${'b'.repeat(32)}`,
     });
@@ -129,6 +171,8 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
                 ? { opened: true, url: 'http://accounts.test/login?client=products&tool=reprokit-capture', tab_id: 42 }
                 : message.method === 'open_register'
                 ? { opened: true, url: 'http://accounts.test/register?client=products&tool=reprokit-capture', tab_id: 43 }
+                : message.method === 'get_session'
+                ? structuredSession
                 : message.method === 'set_capture_modes'
                 ? { modes: message.params.modes }
                 : { sessions: [{ session_id: 17, status: 'recording' }] };
@@ -152,6 +196,10 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
     assert.deepEqual(JSON.parse(connected.content[0].text), {
         sessions: [{ session_id: 17, status: 'recording' }],
     });
+    const session = await client.callTool({
+        name: 'reprokit_get_session', arguments: { session_id: 17 },
+    });
+    assert.deepEqual(JSON.parse(session.content[0].text), structuredSession);
     const opened = await client.callTool({ name: 'reprokit_open_login', arguments: {} });
     assert.deepEqual(JSON.parse(opened.content[0].text), {
         opened: true,

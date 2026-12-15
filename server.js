@@ -7,7 +7,7 @@ import { ExtensionBridge } from './bridge.js';
 
 const server = new McpServer({
     name: 'reprokit-capture',
-    version: '1.0.3',
+    version: '1.0.6',
 });
 const bridge = new ExtensionBridge();
 const registeredTools = [];
@@ -74,7 +74,7 @@ registerTool(
 );
 registerTool(
     'reprokit_get_session',
-    'Get the recorded timeline and evidence metadata for an initialized ReproKit session.',
+    'Get debugging-first structured session data: reported issues, actionable diagnostics, synchronized replay, interaction timeline, visual evidence, and notes. Diagnostics can include structured JavaScript errors, safe request and response headers, request methods and URLs, and performance metrics.',
     sessionInput,
     extensionTool('get_session'),
 );
@@ -98,7 +98,7 @@ registerTool(
 );
 registerTool(
     'reprokit_stop_recording',
-    'Stop recording, finalize its evidence, and open the browser Export session panel at the top for an existing ReproKit session.',
+    'Capture the final performance snapshot, stop recording, finalize its replay and evidence, and open the browser Export session panel at the top for an existing ReproKit session.',
     sessionInput,
     extensionTool('stop_recording'),
 );
@@ -113,13 +113,13 @@ registerTool(
 );
 registerTool(
     'reprokit_set_capture_modes',
-    'Set capture modes for clicks and navigation, computed styles, console errors, slow or failed network requests, automatic server-error detection, and element capture. Omitted modes keep their current values.',
+    'Set capture modes for clicks and navigation, computed styles, structured console errors, slow or failed network requests, automatic server-error detection, and element capture. Performance summaries and replay finalization are automatic. Omitted modes keep their current values.',
     {
         ...sessionInput,
         text: z.boolean().optional().describe('Capture clicks, navigation, forms, and safe input metadata.'),
         styling: z.boolean().optional().describe('Capture computed styles for interacted elements.'),
-        console: z.boolean().optional().describe('Capture console errors, uncaught errors, and rejected promises, including up to 100 errors already seen on the current page when recording starts.'),
-        network: z.boolean().optional().describe('Capture slow requests and HTTP 4xx or 5xx failure metadata.'),
+        console: z.boolean().optional().describe('Capture console errors, uncaught errors, and rejected promises with error type, stack, generated location, optional verified original location, and build metadata, including up to 100 errors already seen on the current page when recording starts.'),
+        network: z.boolean().optional().describe('Capture slow requests and HTTP 4xx or 5xx failures with URL, actual method when available, status, duration, and selected safe diagnostic headers. Credentials, cookies, API keys, and bodies are excluded.'),
         server_error: z.boolean().optional().describe('Detect main-page HTTP 5xx errors for screenshot review.'),
         element: z.boolean().optional().describe('Enable element capture.'),
     },
@@ -221,13 +221,13 @@ registerTool(
 );
 registerTool(
     'reprokit_get_report',
-    'Return the Markdown bug report for a ReproKit session.',
+    'Return the debugging-first Markdown report, ordered as reported issues, actionable diagnostics, replay and reproduction context, visual evidence, then supporting notes.',
     sessionInput,
     extensionTool('get_report'),
 );
 registerTool(
     'reprokit_get_ai_prompt',
-    'Return the AI debugging prompt for a ReproKit session. This returns text; it does not write to the clipboard.',
+    'Return the AI debugging prompt with prioritized diagnostics, replay, performance metrics, and evidence for a ReproKit session. This returns text; it does not write to the clipboard.',
     sessionInput,
     extensionTool('get_ai_prompt'),
 );
@@ -245,19 +245,19 @@ registerTool(
 );
 registerTool(
     'reprokit_download_session_json',
-    'Download structured session data through Chrome.',
+    'Download debugging-first structured session JSON, including available diagnostics, performance summary, and synchronized replay, through Chrome.',
     sessionInput,
     extensionTool('download_session_json'),
 );
 registerTool(
     'reprokit_download_context_package',
-    'Download the report, prompt, session JSON, evidence links, and available screenshots as a ZIP through Chrome.',
+    'Download the prioritized report, prompt, structured session JSON with diagnostics and replay, evidence links, and available screenshots as a ZIP through Chrome.',
     sessionInput,
     extensionTool('download_context_package'),
 );
 registerTool(
     'reprokit_send_to_agent',
-    'Send this session, including its timeline and evidence links, to the AI agent configured in Products. This can transmit session data externally and requires explicit confirmation.',
+    'Send this session, including prioritized diagnostics, performance metrics, replay, timeline, and evidence links, to the AI agent configured in Products. This can transmit session data externally and requires explicit confirmation.',
     { ...sessionInput, confirm_send: z.boolean() },
     ({ confirm_send, ...args }) => {
         if (!confirm_send) throw new Error('Set confirm_send to true to send this session to the configured agent.');

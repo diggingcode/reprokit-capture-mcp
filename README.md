@@ -99,7 +99,7 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 | Command | Description |
 | --- | --- |
 | `reprokit_list_sessions` | List initialized sessions. |
-| `reprokit_get_session` | Inspect prioritized issues, diagnostics, replay, interactions, evidence, and notes. |
+| `reprokit_get_session` | Inspect prioritized issues, diagnostics, replay, interactions, evidence, and notes, including `event_id` links between approved 5xx screenshots and server errors. |
 | `reprokit_start_recording` | Start recording a session and include buffered page errors when console capture is enabled. |
 | `reprokit_pause_recording` | Pause an active recording. |
 | `reprokit_resume_recording` | Resume a paused recording. |
@@ -129,12 +129,12 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 
 | Command | Description |
 | --- | --- |
-| `reprokit_get_report` | Retrieve the debugging-first session report. |
+| `reprokit_get_report` | Retrieve the debugging-first report with issues, diagnostics, performance, replay, evidence, and notes. |
 | `reprokit_get_ai_prompt` | Retrieve the AI prompt with prioritized diagnostics, replay, and evidence. |
 | `reprokit_get_image_links` | Retrieve evidence image links. |
-| `reprokit_download_report` | Download the report through Chrome. |
+| `reprokit_download_report` | Download the debugging-first report with issues, diagnostics, performance, replay, evidence, and notes through Chrome. |
 | `reprokit_download_session_json` | Download structured diagnostics, performance metrics, and synchronized replay through Chrome. |
-| `reprokit_download_context_package` | Download a ZIP containing the report, prompt, session data, evidence links, and available screenshots. |
+| `reprokit_download_context_package` | Download a ZIP containing the report, structured session data, AI prompt, evidence links, and available screenshots. |
 
 ### External delivery
 
@@ -153,7 +153,7 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 | `styling` | Computed styles of interacted elements | No |
 | `console` | Structured console errors, uncaught errors, and rejected promises with stacks and source/build context, including up to 100 errors already seen on the current page before recording starts | No |
 | `network` | URL, actual method when known, status, duration, and selected safe headers for requests taking at least one second and HTTP 4xx or 5xx failures | No |
-| `server_error` | Main-page HTTP 5xx detection and screenshot review | No |
+| `server_error` | Main-page HTTP 5xx detection and screenshot review; approved screenshots link to the matching diagnostic by `event_id` | No |
 | `element` | Element capture | No |
 
 Modes omitted by the client keep their current values in the extension. This lets a client change one capture mode without resetting the others.
@@ -178,6 +178,8 @@ These structured diagnostics and replay fields require ReproKit Capture extensio
 Console diagnostics can contain `error_type`, `stack`, `generated_location`, an optional verified `original_location`, and `build` metadata. Original source locations appear only when the extension receives a real source-map resolution; they are never guessed.
 
 Network diagnostics can contain `url`, `method`, `status`, `duration_ms`, `request_headers`, and `response_headers`. Only allowlisted debugging headers such as content type, request IDs, trace context, cache information, retry hints, and server timing are retained. Authorization, cookies, API keys, and request or response bodies are excluded. Browser and CORS restrictions may limit available response headers, and timing-only resource entries omit methods and headers that the browser does not expose.
+
+When the user approves a screenshot captured for automatic main-page 5xx detection, the screenshot evidence and server-error diagnostic contain the same `event_id`. Markdown reports display that screenshot beneath the matching **5xx Server Errors** entry instead of repeating it under generic **Visual Evidence**; unrelated evidence remains in that section.
 
 The `replay` value is a chronological, timestamp-offset event stream assembled from captured interactions, errors, requests, and performance data. It is structured data rather than screen-recording video and retains the extension's existing input and URL privacy protections.
 

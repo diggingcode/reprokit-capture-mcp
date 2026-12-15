@@ -112,13 +112,16 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
     assert.match(tools.find(tool => tool.name === 'reprokit_start_recording').description, /100 console errors.*without requiring a refresh/i);
     assert.match(tools.find(tool => tool.name === 'reprokit_get_session').description, /actionable diagnostics.*synchronized replay/i);
     assert.match(tools.find(tool => tool.name === 'reprokit_get_session').description, /safe request and response headers.*performance metrics/i);
+    assert.match(tools.find(tool => tool.name === 'reprokit_get_session').description, /5xx screenshots.*event_id.*server-error diagnostic/i);
     assert.match(tools.find(tool => tool.name === 'reprokit_stop_recording').description, /final performance snapshot.*Export session panel at the top/i);
-    assert.match(tools.find(tool => tool.name === 'reprokit_get_report').description, /reported issues.*actionable diagnostics.*replay.*visual evidence.*supporting notes/i);
+    assert.match(tools.find(tool => tool.name === 'reprokit_get_report').description, /reported issues.*actionable diagnostics.*performance summary.*replay.*visual evidence.*supporting notes/i);
+    assert.match(tools.find(tool => tool.name === 'reprokit_download_report').description, /prioritized issues.*diagnostics.*performance.*replay.*evidence.*notes/i);
     assert.match(tools.find(tool => tool.name === 'reprokit_download_session_json').description, /performance summary.*synchronized replay/i);
     assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').description, /Performance summaries and replay finalization are automatic/i);
     assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.console.description, /error type.*stack.*generated location.*build metadata/i);
     assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.network.description, /URL.*actual method.*safe diagnostic headers/i);
     assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.network.description, /Credentials, cookies, API keys, and bodies are excluded/i);
+    assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.server_error.description, /screenshots.*matching server-error diagnostic.*event_id/i);
     assert.equal(tools.length, 27);
 
     const disconnected = await client.callTool({ name: 'reprokit_list_sessions', arguments: {} });

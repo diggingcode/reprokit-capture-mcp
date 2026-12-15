@@ -74,7 +74,7 @@ registerTool(
 );
 registerTool(
     'reprokit_get_session',
-    'Get debugging-first structured session data: reported issues, actionable diagnostics, synchronized replay, interaction timeline, visual evidence, and notes. Diagnostics can include structured JavaScript errors, safe request and response headers, request methods and URLs, and performance metrics.',
+    'Get debugging-first structured session data: reported issues, actionable diagnostics, synchronized replay, interaction timeline, visual evidence, and notes. Diagnostics can include structured JavaScript errors, safe request and response headers, request methods and URLs, and performance metrics. Approved 5xx screenshots share an event_id with their matching server-error diagnostic.',
     sessionInput,
     extensionTool('get_session'),
 );
@@ -120,7 +120,7 @@ registerTool(
         styling: z.boolean().optional().describe('Capture computed styles for interacted elements.'),
         console: z.boolean().optional().describe('Capture console errors, uncaught errors, and rejected promises with error type, stack, generated location, optional verified original location, and build metadata, including up to 100 errors already seen on the current page when recording starts.'),
         network: z.boolean().optional().describe('Capture slow requests and HTTP 4xx or 5xx failures with URL, actual method when available, status, duration, and selected safe diagnostic headers. Credentials, cookies, API keys, and bodies are excluded.'),
-        server_error: z.boolean().optional().describe('Detect main-page HTTP 5xx errors for screenshot review.'),
+        server_error: z.boolean().optional().describe('Detect main-page HTTP 5xx errors for screenshot review. Approved screenshots are linked to their matching server-error diagnostic by event_id.'),
         element: z.boolean().optional().describe('Enable element capture.'),
     },
     ({ session_id, ...modes }) => bridge.request('set_capture_modes', {
@@ -221,7 +221,7 @@ registerTool(
 );
 registerTool(
     'reprokit_get_report',
-    'Return the debugging-first Markdown report, ordered as reported issues, actionable diagnostics, replay and reproduction context, visual evidence, then supporting notes.',
+    'Return the debugging-first Markdown report, ordered as reported issues, actionable diagnostics with approved 5xx screenshots beneath their matching server errors and a performance summary, replay and reproduction context, unrelated visual evidence, then supporting notes.',
     sessionInput,
     extensionTool('get_report'),
 );
@@ -239,7 +239,7 @@ registerTool(
 );
 registerTool(
     'reprokit_download_report',
-    'Download the Markdown report through Chrome for a ReproKit session.',
+    'Download the debugging-first Markdown report with prioritized issues, diagnostics, performance, replay, evidence, and notes through Chrome for a ReproKit session.',
     sessionInput,
     extensionTool('download_report'),
 );

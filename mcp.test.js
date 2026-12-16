@@ -121,6 +121,7 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
     assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.console.description, /error type.*stack.*generated location.*build metadata/i);
     assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.network.description, /URL.*actual method.*safe diagnostic headers/i);
     assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.network.description, /Credentials, cookies, API keys, and bodies are excluded/i);
+    assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.slow_request_threshold_ms.description, /whole-second value from 1000 to 300000.*defaults to 1000/i);
     assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.server_error.description, /screenshots.*matching server-error diagnostic.*event_id/i);
     assert.equal(tools.length, 27);
 
@@ -224,6 +225,7 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
         styling: true,
         console: true,
         network: true,
+        slow_request_threshold_ms: 16000,
         server_error: true,
         element: false,
     };
@@ -232,6 +234,11 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
         arguments: { session_id: 17, ...modes },
     });
     assert.deepEqual(JSON.parse(updatedModes.content[0].text), { modes });
+    const invalidThreshold = await client.callTool({
+        name: 'reprokit_set_capture_modes',
+        arguments: { session_id: 17, slow_request_threshold_ms: 1500 },
+    });
+    assert.equal(invalidThreshold.isError, true);
     const legacyModes = await client.callTool({
         name: 'reprokit_set_capture_modes',
         arguments: { session_id: 17, text: true, element: true },

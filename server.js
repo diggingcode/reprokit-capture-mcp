@@ -113,13 +113,14 @@ registerTool(
 );
 registerTool(
     'reprokit_set_capture_modes',
-    'Set capture modes for clicks and navigation, computed styles, structured console errors, slow or failed network requests, automatic server-error detection, and element capture. Performance summaries and replay finalization are automatic. Omitted modes keep their current values.',
+    'Set capture modes for clicks and navigation, computed styles, structured console errors, slow or failed network requests and their whole-second threshold, automatic server-error detection, and element capture. Performance summaries and replay finalization are automatic. Omitted settings keep their current values.',
     {
         ...sessionInput,
         text: z.boolean().optional().describe('Capture clicks, navigation, forms, and safe input metadata.'),
         styling: z.boolean().optional().describe('Capture computed styles for interacted elements.'),
         console: z.boolean().optional().describe('Capture console errors, uncaught errors, and rejected promises with error type, stack, generated location, optional verified original location, and build metadata, including up to 100 errors already seen on the current page when recording starts.'),
         network: z.boolean().optional().describe('Capture slow requests and HTTP 4xx or 5xx failures with URL, actual method when available, status, duration, and selected safe diagnostic headers. Credentials, cookies, API keys, and bodies are excluded.'),
+        slow_request_threshold_ms: z.number().int().min(1000).max(300000).multipleOf(1000).optional().describe('Mark successful requests as slow after this duration in milliseconds. Use a whole-second value from 1000 to 300000. The extension defaults to 1000.'),
         server_error: z.boolean().optional().describe('Detect main-page HTTP 5xx errors for screenshot review. Approved screenshots are linked to their matching server-error diagnostic by event_id.'),
         element: z.boolean().optional().describe('Enable element capture.'),
     },

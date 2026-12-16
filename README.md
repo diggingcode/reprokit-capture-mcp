@@ -105,7 +105,7 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 | `reprokit_resume_recording` | Resume a paused recording. |
 | `reprokit_stop_recording` | Capture final performance metrics, finalize replay, stop recording, and open the Export session panel at the top. |
 | `reprokit_start_new_recording` | Reset a stopped session for a new recording. |
-| `reprokit_set_capture_modes` | Configure the [capture modes](#capture-modes). |
+| `reprokit_set_capture_modes` | Configure the [capture modes](#capture-modes) and slow-request threshold. |
 
 ### Notes and issues
 
@@ -145,18 +145,19 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 
 ## Capture modes
 
-`reprokit_set_capture_modes` accepts a `session_id` and six optional boolean settings:
+`reprokit_set_capture_modes` accepts a `session_id`, six optional boolean modes, and an optional slow-request threshold:
 
 | Setting | Records | Required |
 | --- | --- | --- |
 | `text` | Clicks, navigation, forms, and safe input metadata | No |
 | `styling` | Computed styles of interacted elements | No |
 | `console` | Structured console errors, uncaught errors, and rejected promises with stacks and source/build context, including up to 100 errors already seen on the current page before recording starts | No |
-| `network` | URL, actual method when known, status, duration, and selected safe headers for requests taking at least one second and HTTP 4xx or 5xx failures | No |
+| `network` | URL, actual method when known, status, duration, and selected safe headers for requests meeting the configured threshold and HTTP 4xx or 5xx failures | No |
+| `slow_request_threshold_ms` | Whole-second threshold from `1000` to `300000` milliseconds for marking successful requests as slow; defaults to `1000` in the extension | No |
 | `server_error` | Main-page HTTP 5xx detection and screenshot review; approved screenshots link to the matching diagnostic by `event_id` | No |
 | `element` | Element capture | No |
 
-Modes omitted by the client keep their current values in the extension. This lets a client change one capture mode without resetting the others.
+Settings omitted by the client keep their current values in the extension. This lets a client change one capture mode or the slow-request threshold without resetting the others.
 
 When MCP starts a recording with `console` enabled, buffered errors are captured without refreshing the page. Errors emitted while the recording is paused remain excluded.
 
@@ -191,6 +192,7 @@ The `replay` value is a chronological, timestamp-offset event stream assembled f
 - Evidence notes and deletion are available before the recording stops. Deletion requires `confirm_delete: true`.
 - `reprokit_start_new_recording` requires a stopped session and `confirm_reset: true`. It clears prior evidence and returns the session to idle; call `reprokit_start_recording` to begin again.
 - Sending session data to the configured agent requires `confirm_send: true`.
+- An active agent request can be canceled from the extension panel; cancellation does not leave a response in the panel.
 - Emailing a session requires one to 20 valid `recipients` and `confirm_send: true`.
 
 ## Bridge security

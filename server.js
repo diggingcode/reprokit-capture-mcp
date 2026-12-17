@@ -80,7 +80,7 @@ registerTool(
 );
 registerTool(
     'reprokit_start_recording',
-    'Start recording in a session the user already initialized from the browser toolbar. When console capture is enabled, the extension includes up to 100 console errors already seen on the current page without requiring a refresh.',
+    'Start recording in a session the user already initialized from the browser toolbar. When console capture is enabled, the extension includes up to 100 console errors buffered after the user activated ReproKit on the current page, without requiring a refresh.',
     sessionInput,
     extensionTool('start_recording'),
 );
@@ -118,7 +118,7 @@ registerTool(
         ...sessionInput,
         text: z.boolean().optional().describe('Capture clicks, navigation, forms, and safe input metadata.'),
         styling: z.boolean().optional().describe('Capture computed styles for interacted elements.'),
-        console: z.boolean().optional().describe('Capture console errors, uncaught errors, and rejected promises with error type, stack, generated location, optional verified original location, and build metadata, including up to 100 errors already seen on the current page when recording starts.'),
+        console: z.boolean().optional().describe('Capture console errors, uncaught errors, and rejected promises with error type, stack, generated location, optional verified original location, and build metadata, including up to 100 errors buffered after the user activated ReproKit and before recording starts.'),
         network: z.boolean().optional().describe('Capture slow requests and HTTP 4xx or 5xx failures with URL, actual method when available, status, duration, and selected safe diagnostic headers. Credentials, cookies, API keys, and bodies are excluded.'),
         slow_request_threshold_ms: z.number().int().min(1000).max(300000).multipleOf(1000).optional().describe('Mark successful requests as slow after this duration in milliseconds. Use a whole-second value from 1000 to 300000. The extension defaults to 1000.'),
         server_error: z.boolean().optional().describe('Detect main-page HTTP 5xx errors for screenshot review. Approved screenshots are linked to their matching server-error diagnostic by event_id.'),

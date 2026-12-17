@@ -100,7 +100,7 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 | --- | --- |
 | `reprokit_list_sessions` | List initialized sessions. |
 | `reprokit_get_session` | Inspect prioritized issues, diagnostics, replay, interactions, evidence, and notes, including `event_id` links between approved 5xx screenshots and server errors. |
-| `reprokit_start_recording` | Start recording a session and include buffered page errors when console capture is enabled. |
+| `reprokit_start_recording` | Start recording a session and include errors buffered after ReproKit activation when console capture is enabled. |
 | `reprokit_pause_recording` | Pause an active recording. |
 | `reprokit_resume_recording` | Resume a paused recording. |
 | `reprokit_stop_recording` | Capture final performance metrics, finalize replay, stop recording, and open the Export session panel at the top. |
@@ -151,7 +151,7 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 | --- | --- | --- |
 | `text` | Clicks, navigation, forms, and safe input metadata | No |
 | `styling` | Computed styles of interacted elements | No |
-| `console` | Structured console errors, uncaught errors, and rejected promises with stacks and source/build context, including up to 100 errors already seen on the current page before recording starts | No |
+| `console` | Structured console errors, uncaught errors, and rejected promises with stacks and source/build context, including up to 100 errors buffered after ReproKit activation and before recording starts | No |
 | `network` | URL, actual method when known, status, duration, and selected safe headers for requests meeting the configured threshold and HTTP 4xx or 5xx failures | No |
 | `slow_request_threshold_ms` | Whole-second threshold from `1000` to `300000` milliseconds for marking successful requests as slow; defaults to `1000` in the extension | No |
 | `server_error` | Main-page HTTP 5xx detection and screenshot review; approved screenshots link to the matching diagnostic by `event_id` | No |
@@ -159,7 +159,7 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 
 Settings omitted by the client keep their current values in the extension. This lets a client change one capture mode or the slow-request threshold without resetting the others.
 
-When MCP starts a recording with `console` enabled, buffered errors are captured without refreshing the page. Errors emitted while the recording is paused remain excluded.
+When MCP starts a recording with `console` enabled, errors buffered since ReproKit was activated are captured without refreshing the page. Events that occurred before activation are unavailable. Errors emitted while the recording is paused remain excluded.
 
 Performance collection and replay finalization do not require a separate capture mode. When a recording stops, the extension records the current document's navigation timings, Web Vitals, long tasks, resource totals, viewport, connection type, and active recording duration before finalizing the session.
 

@@ -100,7 +100,7 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
     t.after(() => client.close());
 
     await client.connect(transport);
-    assert.equal(client.getServerVersion()?.version, '1.0.6');
+    assert.equal(client.getServerVersion()?.version, '1.0.5');
     const { tools } = await client.listTools();
     assert.ok(tools.some(tool => tool.name === 'reprokit_list_sessions'));
     assert.ok(tools.some(tool => tool.name === 'reprokit_open_login'));

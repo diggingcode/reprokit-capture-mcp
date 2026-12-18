@@ -7,7 +7,7 @@ import { ExtensionBridge } from './bridge.js';
 
 const server = new McpServer({
     name: 'reprokit-capture',
-    version: '1.0.6',
+    version: '1.0.5',
 });
 const bridge = new ExtensionBridge();
 const registeredTools = [];

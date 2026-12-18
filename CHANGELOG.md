@@ -1,21 +1,17 @@
 # Release Notes for 1.x
 
-## [Unreleased](https://github.com/diggingcode/reprokit-capture-mcp/compare/v1.0.6...1.x)
-
-## [v1.0.6](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.6)
-
-- [1.x] Adds MCP control for the extension's persisted whole-second slow-request threshold from 1 to 300 seconds and validates millisecond values before forwarding them.
-- [1.x] Documents that active agent requests can be canceled from the extension panel without leaving a cancellation response.
-- [1.x] Brings MCP support to feature parity with ReproKit Capture v1.0.6 across session, report, prompt, download, email, and agent workflows.
-- [1.x] Documents structured JavaScript errors and privacy-safe network details, including stacks, source and build context, request methods, URLs, durations, statuses, and selected headers while excluding credentials, cookies, API keys, and bodies.
-- [1.x] Finalizes performance metrics and chronological event-based replay automatically when MCP stops a recording, including navigation timings, Web Vitals, long tasks, resource totals, viewport, connection type, and active duration.
-- [1.x] Aligns package and server metadata with ReproKit Capture extension v1.0.6 and documents the compatible extension requirement.
-- [1.x] Documents stable `event_id` relationships between approved automatic 5xx screenshots and their matching server-error diagnostics.
+## [Unreleased](https://github.com/diggingcode/reprokit-capture-mcp/compare/v1.0.5...1.x)
 
 ## [v1.0.5](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.5)
 
 - [1.x] Adds confirmed session email delivery through the signed-in user's Products SMTP profile.
-- [1.x] Documents buffered console-error capture on MCP recording starts and the Export panel's top position after MCP recording stops, with tool-metadata regression coverage.
+- [1.x] Documents buffered console-error capture when MCP recording starts and the Export panel's top position after MCP recording stops, with tool-metadata regression coverage.
+- [1.x] Adds MCP control for the extension's persisted whole-second slow-request threshold from 1 to 300 seconds and validates millisecond values before forwarding them.
+- [1.x] Documents that active agent requests can be canceled from the extension panel without leaving a cancellation response.
+- [1.x] Documents structured JavaScript errors and privacy-safe network details, including stacks, source and build context, request methods, URLs, durations, statuses, and selected headers while excluding credentials, cookies, API keys, and bodies.
+- [1.x] Finalizes performance metrics and chronological event-based replay automatically when MCP stops a recording, including navigation timings, Web Vitals, long tasks, resource totals, viewport, connection type, and active duration.
+- [1.x] Aligns package and server metadata with ReproKit Capture extension v1.0.6 and documents the compatible extension requirement.
+- [1.x] Documents stable `event_id` relationships between approved automatic 5xx screenshots and their matching server-error diagnostics.
 
 ## [v1.0.4](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.4)
 

@@ -32,11 +32,11 @@ For a new file, use the following structure:
 Example:
 
 ```md
-## [Unreleased](https://github.com/diggingcode/reprokit-capture-mcp/compare/v1.0.6...1.x)
+## [Unreleased](https://github.com/diggingcode/reprokit-capture-mcp/compare/v1.0.5...1.x)
 
-## [v1.0.8](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.6)
+## [v1.0.8](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.5)
 
-- [1.x] Adds MCP control for the extension's persisted whole-second slow-request threshold from 1 to 300 seconds and validates millisecond values before forwarding them.
+- [1.x] Adds confirmed session email delivery through the signed-in user's Products SMTP profile.
 ```
 
 ## Reviewing changes

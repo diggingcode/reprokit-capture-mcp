@@ -1,7 +1,7 @@
 {
     "name": "@diggingcode/reprokit-capture-mcp",
     "version": "1.0.5",
-    "description": "MCP server for the ReproKit Capture Chrome extension",
+    "description": "MCP server for ReproKit Capture sessions, reproduction steps, numbered screenshots, and debugging reports",
     "type": "module",
     "engines": {
         "node": ">=20"

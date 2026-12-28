@@ -1,6 +1,12 @@
 # Release Notes for 1.x
 
-## [Unreleased](https://github.com/diggingcode/reprokit-capture-mcp/compare/v1.0.5...1.x)
+## [Unreleased](https://github.com/diggingcode/reprokit-capture-mcp/compare/v1.0.6...1.x)
+
+## [v1.0.6](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.6)
+
+- [1.x] Adds `reprokit_get_reproduction_steps` to read the current recording’s numbered steps and screenshot markers without returning unrelated session data.
+- [1.x] Adds the optional `performance` capture mode and preserves existing settings when the client omits it.
+- [1.x] Updates tool descriptions and setup instructions for ReproKit Capture v1.0.9, including numbered screenshots, report exports, and the separate step recording workflow.
 
 ## [v1.0.5](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.5)
 

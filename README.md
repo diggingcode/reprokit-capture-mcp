@@ -1,6 +1,6 @@
 # ReproKit Capture MCP
 
-Connect the ReproKit Capture Chrome extension to your MCP-compatible editor or AI assistant to manage recordings, capture evidence, and retrieve session reports.
+Connect ReproKit Capture to your MCP-compatible editor or AI assistant to manage browser sessions, read numbered reproduction steps, inspect screenshot markers, and retrieve debugging reports.
 
 ## Contents
 
@@ -17,7 +17,7 @@ Connect the ReproKit Capture Chrome extension to your MCP-compatible editor or A
 ## Requirements
 
 - Node.js 20+
-- ReproKit Capture extension v1.0.6 or later loaded in Chrome
+- ReproKit Capture extension v1.0.6 or later loaded in Chrome. Use v1.0.9 or later for reproduction steps and numbered screenshots.
 
 ## Configure your MCP client
 
@@ -79,7 +79,7 @@ args = ["-y", "@diggingcode/reprokit-capture-mcp"]
 1. Configure your MCP client using one of the examples above and start the server through that client.
 2. Open an HTTP or HTTPS page in Chrome.
 3. Click the ReproKit extension icon to initialize the tab.
-4. Open **Settings** (gear icon) in the ReproKit panel and enable **MCP bridge**.
+4. Choose **Record a session**, open **Settings** in **Capture session**, and enable **MCP bridge**.
 5. Use the `reprokit_*` tools from your configured client.
 
 MCP is disabled by default, so normal extension use does not attempt to connect to localhost. Disable **MCP bridge** when you are finished. The settings popover also provides a copyable VS Code configuration.
@@ -99,12 +99,13 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 | Command | Description |
 | --- | --- |
 | `reprokit_list_sessions` | List initialized sessions. |
-| `reprokit_get_session` | Inspect prioritized issues, diagnostics, replay, interactions, evidence, and notes, including `event_id` links between approved 5xx screenshots and server errors. |
+| `reprokit_get_session` | Inspect prioritized issues, reproduction steps, diagnostics, replay, interactions, evidence, and notes, including `event_id` links between approved 5xx screenshots and server errors. |
+| `reprokit_get_reproduction_steps` | Read the current recording’s ordered steps and numbered screenshot positions without returning the full session. |
 | `reprokit_start_recording` | Start recording a session and include errors buffered after ReproKit activation when console capture is enabled. |
 | `reprokit_pause_recording` | Pause an active recording. |
 | `reprokit_resume_recording` | Resume a paused recording. |
-| `reprokit_stop_recording` | Capture final performance metrics, finalize replay, stop recording, and open the Export session panel at the top. |
-| `reprokit_start_new_recording` | Reset a stopped session for a new recording. |
+| `reprokit_stop_recording` | Capture final performance metrics when enabled, finalize replay, stop recording, and open the Export session panel at the top. |
+| `reprokit_start_new_recording` | Clear a stopped session’s evidence and return it to idle while retaining its steps. |
 | `reprokit_set_capture_modes` | Configure the [capture modes](#capture-modes) and slow-request threshold. |
 
 ### Notes and issues
@@ -118,7 +119,7 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 
 | Command | Description |
 | --- | --- |
-| `reprokit_capture_screenshot` | Capture the active tab's viewport. |
+| `reprokit_capture_screenshot` | Capture the active tab's viewport, download the PNG with any visible markers, and retain an editable copy. |
 | `reprokit_select_element` | Start interactive element selection. |
 | `reprokit_capture_element` | Capture a supplied element description. |
 | `reprokit_import_evidence` | Upload an image as evidence. |
@@ -129,12 +130,12 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 
 | Command | Description |
 | --- | --- |
-| `reprokit_get_report` | Retrieve the debugging-first report with issues, diagnostics, performance, replay, evidence, and notes. |
-| `reprokit_get_ai_prompt` | Retrieve the AI prompt with prioritized diagnostics, replay, and evidence. |
-| `reprokit_get_image_links` | Retrieve evidence image links. |
-| `reprokit_download_report` | Download the debugging-first report with issues, diagnostics, performance, replay, evidence, and notes through Chrome. |
-| `reprokit_download_session_json` | Download structured diagnostics, performance metrics, and synchronized replay through Chrome. |
-| `reprokit_download_context_package` | Download a ZIP containing the report, structured session data, AI prompt, evidence links, and available screenshots. |
+| `reprokit_get_report` | Retrieve the debugging-first report with issues, reproduction steps, diagnostics, performance, replay, evidence, and notes. |
+| `reprokit_get_ai_prompt` | Retrieve the AI prompt with reproduction steps, prioritized diagnostics, replay, and evidence. |
+| `reprokit_get_image_links` | Retrieve original uploaded image links. |
+| `reprokit_download_report` | Download the debugging-first report (`session-report.md`) with issues, reproduction steps, diagnostics, performance, replay, evidence, and notes through Chrome. |
+| `reprokit_download_session_json` | Download reproduction steps, screenshot markers, structured diagnostics, performance metrics, and synchronized replay through Chrome. |
+| `reprokit_download_context_package` | Download a ZIP containing the report, structured session data, AI prompt, evidence links, and available screenshots numbered in the current step order. |
 
 ### External delivery
 
@@ -145,7 +146,7 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 
 ## Capture modes
 
-`reprokit_set_capture_modes` accepts a `session_id`, six optional boolean modes, and an optional slow-request threshold:
+`reprokit_set_capture_modes` accepts a `session_id`, seven optional boolean modes, and an optional slow-request threshold:
 
 | Setting | Records | Required |
 | --- | --- | --- |
@@ -154,6 +155,7 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 | `console` | Structured console errors, uncaught errors, and rejected promises with stacks and source/build context, including up to 100 errors buffered after ReproKit activation and before recording starts | No |
 | `network` | URL, actual method when known, status, duration, and selected safe headers for requests meeting the configured threshold and HTTP 4xx or 5xx failures | No |
 | `slow_request_threshold_ms` | Whole-second threshold from `1000` to `300000` milliseconds for marking successful requests as slow; defaults to `1000` in the extension | No |
+| `performance` | Performance summary on stop. Defaults to off in extension v1.0.9. | No |
 | `server_error` | Main-page HTTP 5xx detection and screenshot review; approved screenshots link to the matching diagnostic by `event_id` | No |
 | `element` | Element capture | No |
 
@@ -161,7 +163,24 @@ Settings omitted by the client keep their current values in the extension. This 
 
 When MCP starts a recording with `console` enabled, errors buffered since ReproKit was activated are captured without refreshing the page. Events that occurred before activation are unavailable. Errors emitted while the recording is paused remain excluded.
 
-Performance collection and replay finalization do not require a separate capture mode. When a recording stops, the extension records the current document's navigation timings, Web Vitals, long tasks, resource totals, viewport, connection type, and active recording duration before finalizing the session.
+Set `performance: true` to collect navigation timings, Web Vitals, long tasks, resource totals, viewport, connection type, and active recording duration on stop. Replay finalization is automatic.
+
+## Reproduction steps
+
+Use **Record steps** in the extension to start, stop, cancel, reorder, remove, or share steps in Products. The MCP session controls manage full sessions. Use **Numbered screenshots** in **Export session** to edit markers or download an individual PNG.
+
+Call `reprokit_get_reproduction_steps` with the tab’s `session_id` to inspect the current recording. The tool reads the same session data as `reprokit_get_session` and returns only the steps and marked screenshots.
+
+```json
+{
+  "reproduction_steps": ["Open cart", "Click Checkout"],
+  "screenshots": [
+    { "evidence_id": "image-1", "step_markers": [{ "step": 2, "x": 0.25, "y": 0.5 }] }
+  ]
+}
+```
+
+Step numbers start at 1. Coordinates are fractions of image width and height measured from the top-left corner. Missing steps or marked screenshots return empty arrays. The full session stores markers under `evidence[].step_markers`. The context package contains numbered images and the Markdown report links to them.
 
 ## Structured debugging output
 
@@ -170,11 +189,12 @@ These structured diagnostics and replay fields require ReproKit Capture extensio
 `reprokit_get_session` and the JSON exports follow a debugging-first order:
 
 1. Reported issues
-2. Actionable diagnostics: console errors, 5xx failures, 4xx/network failures, performance metrics, then slow requests
-3. Synchronized replay
-4. Interaction timeline
-5. Visual evidence
-6. Supporting notes
+2. Reproduction steps
+3. Actionable diagnostics: console errors, 5xx failures, 4xx/network failures, performance metrics, then slow requests
+4. Synchronized replay
+5. Interaction timeline
+6. Visual evidence
+7. Supporting notes
 
 Console diagnostics can contain `error_type`, `stack`, `generated_location`, an optional verified `original_location`, and `build` metadata. Original source locations appear only when the extension receives a real source-map resolution; they are never guessed.
 
@@ -190,7 +210,7 @@ The `replay` value is a chronological, timestamp-offset event stream assembled f
 - Screenshots require an active recording and the session tab to be active. Element capture also requires the element capture mode to be enabled.
 - Evidence imports require an active, unpaused recording, a PNG, JPEG, or WebP data URL, and `confirm_upload: true`.
 - Evidence notes and deletion are available before the recording stops. Deletion requires `confirm_delete: true`.
-- `reprokit_start_new_recording` requires a stopped session and `confirm_reset: true`. It clears prior evidence and returns the session to idle; call `reprokit_start_recording` to begin again.
+- `reprokit_start_new_recording` requires a stopped session and `confirm_reset: true`. It clears prior evidence, retains reproduction steps, and returns the session to idle; call `reprokit_start_recording` to begin again.
 - Sending session data to the configured agent requires `confirm_send: true`.
 - An active agent request can be canceled from the extension panel; cancellation does not leave a response in the panel.
 - Emailing a session requires one to 20 valid `recipients` and `confirm_send: true`.

@@ -74,9 +74,23 @@ registerTool(
 );
 registerTool(
     'reprokit_get_session',
-    'Get debugging-first structured session data: reported issues, actionable diagnostics, synchronized replay, interaction timeline, visual evidence, and notes. Diagnostics can include structured JavaScript errors, safe request and response headers, request methods and URLs, and performance metrics. Approved 5xx screenshots share an event_id with their matching server-error diagnostic.',
+    'Get debugging-first structured session data: reported issues, reproduction_steps, actionable diagnostics, synchronized replay, interaction timeline, visual evidence with step_markers, and notes. Diagnostics can include structured JavaScript errors, safe request and response headers, request methods and URLs, and performance metrics. Approved 5xx screenshots share an event_id with their matching server-error diagnostic.',
     sessionInput,
     extensionTool('get_session'),
+);
+registerTool(
+    'reprokit_get_reproduction_steps',
+    'Read the current recording’s ordered reproduction steps and numbered screenshot positions. Step numbers start at 1. Missing steps and screenshots return empty arrays.',
+    sessionInput,
+    async args => {
+        const session = await bridge.request('get_session', args);
+        return {
+            reproduction_steps: session.reproduction_steps ?? [],
+            screenshots: (session.evidence ?? [])
+                .filter(item => item.step_markers?.length)
+                .map(({ id, step_markers }) => ({ evidence_id: id, step_markers })),
+        };
+    },
 );
 registerTool(
     'reprokit_start_recording',
@@ -98,13 +112,13 @@ registerTool(
 );
 registerTool(
     'reprokit_stop_recording',
-    'Capture the final performance snapshot, stop recording, finalize its replay and evidence, and open the browser Export session panel at the top for an existing ReproKit session.',
+    'Capture the final performance snapshot when enabled, stop recording, finalize its replay and evidence, and open the browser Export session panel at the top for an existing ReproKit session. Returns the current reproduction steps.',
     sessionInput,
     extensionTool('stop_recording'),
 );
 registerTool(
     'reprokit_start_new_recording',
-    'Clear a stopped session and its prior evidence and return it to idle so the user can start a new recording on the same tab. Requires explicit confirmation.',
+    'Clear a stopped session and its prior evidence and return it to idle, retaining reproduction steps, so the user can start a new recording on the same tab. Requires explicit confirmation.',
     { ...sessionInput, confirm_reset: z.boolean() },
     ({ confirm_reset, ...args }) => {
         if (!confirm_reset) throw new Error('Set confirm_reset to true to clear the stopped session and its evidence.');
@@ -113,7 +127,7 @@ registerTool(
 );
 registerTool(
     'reprokit_set_capture_modes',
-    'Set capture modes for clicks and navigation, computed styles, structured console errors, slow or failed network requests and their whole-second threshold, automatic server-error detection, and element capture. Performance summaries and replay finalization are automatic. Omitted settings keep their current values.',
+    'Set capture modes for clicks and navigation, computed styles, structured console errors, slow or failed network requests and their whole-second threshold, automatic server-error detection, and element capture. Performance summaries are optional. Replay finalization is automatic. Omitted settings keep their current values.',
     {
         ...sessionInput,
         text: z.boolean().optional().describe('Capture clicks, navigation, forms, and safe input metadata.'),
@@ -121,6 +135,7 @@ registerTool(
         console: z.boolean().optional().describe('Capture console errors, uncaught errors, and rejected promises with error type, stack, generated location, optional verified original location, and build metadata, including up to 100 errors buffered after the user activated ReproKit and before recording starts.'),
         network: z.boolean().optional().describe('Capture slow requests and HTTP 4xx or 5xx failures with URL, actual method when available, status, duration, and selected safe diagnostic headers. Credentials, cookies, API keys, and bodies are excluded.'),
         slow_request_threshold_ms: z.number().int().min(1000).max(300000).multipleOf(1000).optional().describe('Mark successful requests as slow after this duration in milliseconds. Use a whole-second value from 1000 to 300000. The extension defaults to 1000.'),
+        performance: z.boolean().optional().describe('Collect a performance summary when recording stops. Off by default in ReproKit Capture v1.0.9.'),
         server_error: z.boolean().optional().describe('Detect main-page HTTP 5xx errors for screenshot review. Approved screenshots are linked to their matching server-error diagnostic by event_id.'),
         element: z.boolean().optional().describe('Enable element capture.'),
     },
@@ -149,7 +164,7 @@ registerTool(
 );
 registerTool(
     'reprokit_capture_screenshot',
-    'Capture the current viewport of a recording session. The tab must be active in its window; the image is downloaded locally.',
+    'Capture the current viewport of a recording session. The tab must be active in its window; Chrome downloads a PNG with visible step markers and keeps an editable local copy.',
     sessionInput,
     extensionTool('capture_screenshot'),
 );
@@ -222,43 +237,43 @@ registerTool(
 );
 registerTool(
     'reprokit_get_report',
-    'Return the debugging-first Markdown report, ordered as reported issues, actionable diagnostics with approved 5xx screenshots beneath their matching server errors and a performance summary, replay and reproduction context, unrelated visual evidence, then supporting notes.',
+    'Return the debugging-first Markdown report, ordered as reported issues, numbered reproduction steps, actionable diagnostics with approved 5xx screenshots beneath their matching server errors and an optional performance summary, replay and reproduction context, unrelated visual evidence, then supporting notes.',
     sessionInput,
     extensionTool('get_report'),
 );
 registerTool(
     'reprokit_get_ai_prompt',
-    'Return the AI debugging prompt with prioritized diagnostics, replay, performance metrics, and evidence for a ReproKit session. This returns text; it does not write to the clipboard.',
+    'Return the AI debugging prompt with reproduction steps, prioritized diagnostics, replay, performance metrics, and evidence for a ReproKit session. This returns text; it does not write to the clipboard.',
     sessionInput,
     extensionTool('get_ai_prompt'),
 );
 registerTool(
     'reprokit_get_image_links',
-    'List uploaded evidence image links for a ReproKit session.',
+    'List original uploaded image links for a ReproKit session.',
     sessionInput,
     extensionTool('get_image_links'),
 );
 registerTool(
     'reprokit_download_report',
-    'Download the debugging-first Markdown report with prioritized issues, diagnostics, performance, replay, evidence, and notes through Chrome for a ReproKit session.',
+    'Download the debugging-first Markdown report (session-report.md) with prioritized issues, reproduction steps, diagnostics, performance, replay, evidence, and notes through Chrome for a ReproKit session.',
     sessionInput,
     extensionTool('download_report'),
 );
 registerTool(
     'reprokit_download_session_json',
-    'Download debugging-first structured session JSON, including available diagnostics, performance summary, and synchronized replay, through Chrome.',
+    'Download debugging-first structured session JSON, including reproduction_steps, screenshot step_markers, and available diagnostics, performance summary, and synchronized replay, through Chrome.',
     sessionInput,
     extensionTool('download_session_json'),
 );
 registerTool(
     'reprokit_download_context_package',
-    'Download the prioritized report, prompt, structured session JSON with diagnostics and replay, evidence links, and available screenshots as a ZIP through Chrome.',
+    'Download the prioritized report, prompt, structured session JSON with diagnostics and replay, evidence links, and available screenshots numbered in the current step order as a ZIP through Chrome.',
     sessionInput,
     extensionTool('download_context_package'),
 );
 registerTool(
     'reprokit_send_to_agent',
-    'Send this session, including prioritized diagnostics, performance metrics, replay, timeline, and evidence links, to the AI agent configured in Products. This can transmit session data externally and requires explicit confirmation.',
+    'Send this session, including reproduction steps, prioritized diagnostics, performance metrics, replay, timeline, and evidence links, to the AI agent configured in Products. This can transmit session data externally and requires explicit confirmation.',
     { ...sessionInput, confirm_send: z.boolean() },
     ({ confirm_send, ...args }) => {
         if (!confirm_send) throw new Error('Set confirm_send to true to send this session to the configured agent.');

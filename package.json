@@ -1,7 +1,7 @@
 {
-    "name": "@diggingcode/reprokit-capture-mcp",
-    "version": "1.0.5",
-    "description": "MCP server for ReproKit Capture sessions, reproduction steps, numbered screenshots, and debugging reports",
+    "name": "@diggingcode/reprokit-mcp",
+    "version": "1.1.0",
+    "description": "Control ReproKit browser sessions, inspect reproduction steps and diagnostics, and export debugging reports through MCP.",
     "type": "module",
     "engines": {
         "node": ">=20"
@@ -11,7 +11,7 @@
         "test": "node --test"
     },
     "bin": {
-        "reprokit-capture-mcp": "server.js"
+        "reprokit-mcp": "server.js"
     },
     "files": [
         "bridge.js",
@@ -25,13 +25,13 @@
     "main": "bridge.js",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/diggingcode/reprokit-capture-mcp.git"
+        "url": "git+https://github.com/diggingcode/reprokit-mcp.git"
     },
     "keywords": [],
     "author": "",
     "license": "ISC",
     "bugs": {
-        "url": "https://github.com/diggingcode/reprokit-capture-mcp/issues"
+        "url": "https://github.com/diggingcode/reprokit-mcp/issues"
     },
-    "homepage": "https://github.com/diggingcode/reprokit-capture-mcp#readme"
+    "homepage": "https://github.com/diggingcode/reprokit-mcp#readme"
 }

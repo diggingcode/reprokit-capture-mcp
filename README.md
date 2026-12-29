@@ -1,6 +1,6 @@
-# ReproKit Capture MCP
+# ReproKit MCP
 
-Connect ReproKit Capture to your MCP-compatible editor or AI assistant to manage browser sessions, read numbered reproduction steps, inspect screenshot markers, and retrieve debugging reports.
+Connect ReproKit to your MCP-compatible editor or AI assistant to manage browser sessions, read numbered reproduction steps, inspect screenshot markers, and retrieve debugging reports.
 
 ## Contents
 
@@ -17,9 +17,11 @@ Connect ReproKit Capture to your MCP-compatible editor or AI assistant to manage
 ## Requirements
 
 - Node.js 20+
-- ReproKit Capture extension v1.0.6 or later loaded in Chrome. Use v1.0.9 or later for reproduction steps and numbered screenshots.
+- ReproKit extension v1.0.6 or later loaded in Chrome. Use v1.1.0 or later for reproduction steps and numbered screenshots.
 
 ## Configure your MCP client
+
+Upgrading from ReproKit Capture MCP? Replace `@diggingcode/reprokit-capture-mcp` with `@diggingcode/reprokit-mcp` in your existing client configuration. If you run the executable directly, change `reprokit-capture-mcp` to `reprokit-mcp`. Restart your client with only one server enabled. The `reprokit_*` tools and bridge address stay the same.
 
 Choose your client below. Each configuration runs the published package with `npx` over standard input/output (stdio), so no global installation is required.
 
@@ -33,7 +35,7 @@ Add this to `.vscode/mcp.json` in your project:
     "reprokit": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@diggingcode/reprokit-capture-mcp"]
+      "args": ["-y", "@diggingcode/reprokit-mcp"]
     }
   }
 }
@@ -48,7 +50,7 @@ Add this to `.cursor/mcp.json` for Cursor or `~/.gemini/config/mcp_config.json` 
   "mcpServers": {
     "reprokit": {
       "command": "npx",
-      "args": ["-y", "@diggingcode/reprokit-capture-mcp"]
+      "args": ["-y", "@diggingcode/reprokit-mcp"]
     }
   }
 }
@@ -59,7 +61,7 @@ Add this to `.cursor/mcp.json` for Cursor or `~/.gemini/config/mcp_config.json` 
 Run this command in your terminal:
 
 ```powershell
-claude mcp add reprokit -- npx -y @diggingcode/reprokit-capture-mcp
+claude mcp add reprokit -- npx -y @diggingcode/reprokit-mcp
 ```
 
 ### Codex
@@ -69,7 +71,7 @@ Add this to `~/.codex/config.toml`:
 ```toml
 [mcp_servers.reprokit]
 command = "npx"
-args = ["-y", "@diggingcode/reprokit-capture-mcp"]
+args = ["-y", "@diggingcode/reprokit-mcp"]
 ```
 
 > **Windows:** If your client cannot spawn `npx`, use `npx.cmd` instead in the configuration.
@@ -155,7 +157,7 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 | `console` | Structured console errors, uncaught errors, and rejected promises with stacks and source/build context, including up to 100 errors buffered after ReproKit activation and before recording starts | No |
 | `network` | URL, actual method when known, status, duration, and selected safe headers for requests meeting the configured threshold and HTTP 4xx or 5xx failures | No |
 | `slow_request_threshold_ms` | Whole-second threshold from `1000` to `300000` milliseconds for marking successful requests as slow; defaults to `1000` in the extension | No |
-| `performance` | Performance summary on stop. Defaults to off in extension v1.0.9. | No |
+| `performance` | Performance summary on stop. Defaults to off in extension v1.1.0. | No |
 | `server_error` | Main-page HTTP 5xx detection and screenshot review; approved screenshots link to the matching diagnostic by `event_id` | No |
 | `element` | Element capture | No |
 
@@ -184,7 +186,7 @@ Step numbers start at 1. Coordinates are fractions of image width and height mea
 
 ## Structured debugging output
 
-These structured diagnostics and replay fields require ReproKit Capture extension v1.0.6 or later. Older extension versions can still connect, but their session responses omit fields they do not capture.
+These structured diagnostics and replay fields require ReproKit extension v1.0.6 or later. Older extension versions can still connect, but their session responses omit fields they do not capture.
 
 `reprokit_get_session` and the JSON exports follow a debugging-first order:
 
@@ -217,7 +219,7 @@ The `replay` value is a chronological, timestamp-offset event stream assembled f
 
 ## Bridge security
 
-The MCP server communicates with the extension over a WebSocket bound to `127.0.0.1:38471`. The Chrome extension is maintained in the separate ReproKit Capture extension project.
+The MCP server communicates with the extension over a WebSocket bound to `127.0.0.1:38471`. The Chrome extension is maintained in the separate [ReproKit extension project](https://github.com/diggingcode/reprokit).
 
 For defense in depth, set `REPROKIT_EXTENSION_ID` to the expected 32-character Chrome extension ID (shown in `chrome://extensions` with Developer mode enabled). Multiple IDs can be comma-separated. If it is not set, the bridge pins the first accepted extension identity for the lifetime of the server. An active connection cannot be replaced by another connection. Configure an explicit ID for stronger protection before the first connection.
 

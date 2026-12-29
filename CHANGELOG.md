@@ -1,14 +1,15 @@
 # Release Notes for 1.x
 
-## [Unreleased](https://github.com/diggingcode/reprokit-capture-mcp/compare/v1.0.6...1.x)
+## [Unreleased](https://github.com/diggingcode/reprokit-mcp/compare/v1.1.0...1.x)
 
-## [v1.0.6](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.6)
+## [v1.1.0](https://github.com/diggingcode/reprokit-mcp/releases/tag/v1.1.0)
 
+- [1.x] Renames **ReproKit Capture MCP** to **ReproKit MCP**. Update your client configuration from `@diggingcode/reprokit-capture-mcp` to `@diggingcode/reprokit-mcp`. Existing `reprokit_*` tool names and the local bridge address stay the same.
 - [1.x] Adds `reprokit_get_reproduction_steps` to read the current recording’s numbered steps and screenshot markers without returning unrelated session data.
 - [1.x] Adds the optional `performance` capture mode and preserves existing settings when the client omits it.
-- [1.x] Updates tool descriptions and setup instructions for ReproKit Capture v1.0.9, including numbered screenshots, report exports, and the separate step recording workflow.
+- [1.x] Updates tool descriptions and setup instructions for ReproKit v1.1.0, including numbered screenshots, report exports, and the separate step recording workflow.
 
-## [v1.0.5](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.5)
+## [v1.0.5](https://github.com/diggingcode/reprokit-mcp/releases/tag/v1.0.5)
 
 - [1.x] Adds confirmed session email delivery through the signed-in user's Products SMTP profile.
 - [1.x] Documents buffered console-error capture when MCP recording starts and the Export panel's top position after MCP recording stops, with tool-metadata regression coverage.
@@ -19,14 +20,14 @@
 - [1.x] Aligns package and server metadata with ReproKit Capture extension v1.0.6 and documents the compatible extension requirement.
 - [1.x] Documents stable `event_id` relationships between approved automatic 5xx screenshots and their matching server-error diagnostics.
 
-## [v1.0.4](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.4)
+## [v1.0.4](https://github.com/diggingcode/reprokit-mcp/releases/tag/v1.0.4)
 
 - [1.x] Adds the server error detection capture mode and documents HTTP failure recording.
 - [1.x] Adds MCP control for automatic main-page server-error detection and screenshot review.
 - [1.x] Preserves existing capture modes when an MCP client omits them from an update.
 - [1.x] Documents slow and failed HTTP request metadata exposed through the network capture mode.
 
-## [v1.0.3](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.3)
+## [v1.0.3](https://github.com/diggingcode/reprokit-mcp/releases/tag/v1.0.3)
 
 - [1.x] Protects active bridge connections and pins the accepted Chrome extension identity.
 - [1.x] Supports explicit extension allowlisting and optional shared-token authentication.
@@ -39,7 +40,7 @@
 - [1.x] Clarifies recording-state requirements for resetting sessions, capturing evidence, and importing images.
 - [1.x] Adds regression coverage for capture mode compatibility and issue validation.
 
-## [v1.0.1](https://github.com/diggingcode/reprokit-capture-mcp/releases/tag/v1.0.1)
+## [v1.0.1](https://github.com/diggingcode/reprokit-mcp/releases/tag/v1.0.1)
 
 - [1.x] Lists and inspects initialized ReproKit capture sessions.
 - [1.x] Starts, pauses, resumes, stops, and resets browser recordings.

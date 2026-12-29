@@ -100,7 +100,8 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
     t.after(() => client.close());
 
     await client.connect(transport);
-    assert.equal(client.getServerVersion()?.version, '1.0.5');
+    assert.equal(client.getServerVersion()?.name, 'reprokit');
+    assert.equal(client.getServerVersion()?.version, '1.1.0');
     const { tools } = await client.listTools();
     assert.ok(tools.some(tool => tool.name === 'reprokit_list_sessions'));
     assert.ok(tools.some(tool => tool.name === 'reprokit_open_login'));
@@ -179,9 +180,9 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
         if (message.type === 'request') {
             extensionRequests.push(message);
             const result = message.method === 'open_login'
-                ? { opened: true, url: 'http://accounts.test/login?client=products&tool=reprokit-capture', tab_id: 42 }
+                ? { opened: true, url: 'http://accounts.test/login?client=products&tool=reprokit', tab_id: 42 }
                 : message.method === 'open_register'
-                ? { opened: true, url: 'http://accounts.test/register?client=products&tool=reprokit-capture', tab_id: 43 }
+                ? { opened: true, url: 'http://accounts.test/register?client=products&tool=reprokit', tab_id: 43 }
                 : message.method === 'get_session'
                 ? structuredSession
                 : message.method === 'set_capture_modes'
@@ -228,13 +229,13 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
     const opened = await client.callTool({ name: 'reprokit_open_login', arguments: {} });
     assert.deepEqual(JSON.parse(opened.content[0].text), {
         opened: true,
-        url: 'http://accounts.test/login?client=products&tool=reprokit-capture',
+        url: 'http://accounts.test/login?client=products&tool=reprokit',
         tab_id: 42,
     });
     const account = await client.callTool({ name: 'reprokit_create_account', arguments: {} });
     assert.deepEqual(JSON.parse(account.content[0].text), {
         opened: true,
-        url: 'http://accounts.test/register?client=products&tool=reprokit-capture',
+        url: 'http://accounts.test/register?client=products&tool=reprokit',
         tab_id: 43,
     });
     const commands = await client.callTool({ name: 'reprokit_list_commands', arguments: {} });

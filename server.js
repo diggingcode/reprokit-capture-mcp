@@ -6,8 +6,8 @@ import { z } from 'zod';
 import { ExtensionBridge } from './bridge.js';
 
 const server = new McpServer({
-    name: 'reprokit-capture',
-    version: '1.0.5',
+    name: 'reprokit',
+    version: '1.1.0',
 });
 const bridge = new ExtensionBridge();
 const registeredTools = [];
@@ -135,7 +135,7 @@ registerTool(
         console: z.boolean().optional().describe('Capture console errors, uncaught errors, and rejected promises with error type, stack, generated location, optional verified original location, and build metadata, including up to 100 errors buffered after the user activated ReproKit and before recording starts.'),
         network: z.boolean().optional().describe('Capture slow requests and HTTP 4xx or 5xx failures with URL, actual method when available, status, duration, and selected safe diagnostic headers. Credentials, cookies, API keys, and bodies are excluded.'),
         slow_request_threshold_ms: z.number().int().min(1000).max(300000).multipleOf(1000).optional().describe('Mark successful requests as slow after this duration in milliseconds. Use a whole-second value from 1000 to 300000. The extension defaults to 1000.'),
-        performance: z.boolean().optional().describe('Collect a performance summary when recording stops. Off by default in ReproKit Capture v1.0.9.'),
+        performance: z.boolean().optional().describe('Collect a performance summary when recording stops. Off by default in ReproKit v1.1.0.'),
         server_error: z.boolean().optional().describe('Detect main-page HTTP 5xx errors for screenshot review. Approved screenshots are linked to their matching server-error diagnostic by event_id.'),
         element: z.boolean().optional().describe('Enable element capture.'),
     },

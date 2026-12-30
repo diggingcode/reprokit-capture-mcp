@@ -5,9 +5,8 @@
 ## [v1.1.0](https://github.com/diggingcode/reprokit-mcp/releases/tag/v1.1.0)
 
 - [1.x] Renames **ReproKit Capture MCP** to **ReproKit MCP**. Update your client configuration from `@diggingcode/reprokit-capture-mcp` to `@diggingcode/reprokit-mcp`. Existing `reprokit_*` tool names and the local bridge address stay the same.
-- [1.x] Adds `reprokit_get_reproduction_steps` to read the current recording’s numbered steps and screenshot markers without returning unrelated session data.
 - [1.x] Adds the optional `performance` capture mode and preserves existing settings when the client omits it.
-- [1.x] Updates tool descriptions and setup instructions for ReproKit v1.1.0, including numbered screenshots, report exports, and the separate step recording workflow.
+- [1.x] Updates tool descriptions and setup instructions for ReproKit v1.1.0, including report exports and the optional performance summary.
 
 ## [v1.0.5](https://github.com/diggingcode/reprokit-mcp/releases/tag/v1.0.5)
 

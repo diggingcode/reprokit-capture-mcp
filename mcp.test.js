@@ -119,14 +119,19 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
     assert.match(tools.find(tool => tool.name === 'reprokit_download_report').description, /prioritized issues.*diagnostics.*performance.*replay.*evidence.*notes/i);
     assert.match(tools.find(tool => tool.name === 'reprokit_download_session_json').description, /performance summary.*synchronized replay/i);
     assert.equal(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.performance.type, 'boolean');
-    assert.match(tools.find(tool => tool.name === 'reprokit_get_session').description, /reproduction_steps.*step_markers/);
     assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.console.description, /error type.*stack.*generated location.*build metadata/i);
     assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.console.description, /100 errors.*after the user activated ReproKit.*before recording starts/i);
     assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.network.description, /URL.*actual method.*safe diagnostic headers/i);
     assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.network.description, /Credentials, cookies, API keys, and bodies are excluded/i);
     assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.slow_request_threshold_ms.description, /whole-second value from 1000 to 300000.*defaults to 1000/i);
     assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.server_error.description, /screenshots.*matching server-error diagnostic.*event_id/i);
-    assert.equal(tools.length, 28);
+    assert.ok(!tools.some(tool => tool.name === 'reprokit_get_reproduction_steps'));
+    assert.doesNotMatch(tools.find(tool => tool.name === 'reprokit_get_session').description, /reproduction_steps|step_markers/);
+    assert.doesNotMatch(tools.find(tool => tool.name === 'reprokit_stop_recording').description, /reproduction steps/i);
+    assert.doesNotMatch(tools.find(tool => tool.name === 'reprokit_get_report').description, /reproduction steps/i);
+    assert.doesNotMatch(tools.find(tool => tool.name === 'reprokit_download_session_json').description, /reproduction_steps|step_markers/i);
+    assert.doesNotMatch(tools.find(tool => tool.name === 'reprokit_download_context_package').description, /numbered in the current step order/i);
+    assert.equal(tools.length, 27);
 
     const disconnected = await client.callTool({ name: 'reprokit_list_sessions', arguments: {} });
     assert.equal(disconnected.isError, true);
@@ -135,9 +140,8 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
     const extensionRequests = [];
     const structuredSession = {
         title: 'Checkout failure',
-        reproduction_steps: ['Open cart', 'Click Checkout'],
         evidence: [
-            { id: 'image-1', step_markers: [{ step: 2, x: 0.25, y: 0.5 }] },
+            { id: 'image-1', note: 'Checkout screenshot' },
             { id: 'image-2', note: 'Unmarked evidence' },
         ],
         diagnostics: {
@@ -212,21 +216,7 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
         name: 'reprokit_get_session', arguments: { session_id: 17 },
     });
     assert.deepEqual(JSON.parse(session.content[0].text), structuredSession);
-    const steps = await client.callTool({
-        name: 'reprokit_get_reproduction_steps', arguments: { session_id: 17 },
-    });
-    assert.deepEqual(JSON.parse(steps.content[0].text), {
-        reproduction_steps: ['Open cart', 'Click Checkout'],
-        screenshots: [{ evidence_id: 'image-1', step_markers: [{ step: 2, x: 0.25, y: 0.5 }] }],
-    });
-    assert.deepEqual(extensionRequests.at(-1).params, { session_id: 17 });
-    delete structuredSession.reproduction_steps;
-    delete structuredSession.evidence;
-    const empty = await client.callTool({
-        name: 'reprokit_get_reproduction_steps', arguments: { session_id: 17 },
-    });
-    assert.deepEqual(JSON.parse(empty.content[0].text), { reproduction_steps: [], screenshots: [] });
-    const opened = await client.callTool({ name: 'reprokit_open_login', arguments: {} });
+    assert.deepEqual(extensionRequests.at(-1).params, { session_id: 17 });    const opened = await client.callTool({ name: 'reprokit_open_login', arguments: {} });
     assert.deepEqual(JSON.parse(opened.content[0].text), {
         opened: true,
         url: 'http://accounts.test/login?client=products&tool=reprokit',

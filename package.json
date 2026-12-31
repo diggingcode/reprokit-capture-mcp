@@ -1,6 +1,6 @@
 {
     "name": "@diggingcode/reprokit-mcp",
-    "version": "1.1.0",
+    "version": "1.0.0",
     "description": "Control ReproKit browser sessions, inspect reproduction steps and diagnostics, and export debugging reports through MCP.",
     "type": "module",
     "engines": {

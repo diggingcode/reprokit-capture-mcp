@@ -7,6 +7,10 @@
 - [1.x] Renames **ReproKit Capture MCP** to **ReproKit MCP**. Update your client configuration from `@diggingcode/reprokit-capture-mcp` to `@diggingcode/reprokit-mcp`. Existing `reprokit_*` tool names and the local bridge address stay the same.
 - [1.x] Adds the optional `performance` capture mode and preserves existing settings when the client omits it.
 - [1.x] Updates tool descriptions and setup instructions for ReproKit v1.1.0, including report exports and the optional performance summary.
+- [1.x] Adds MCP controls for recording, viewing, reordering and removing local steps and showing numbered page markers.
+- [1.x] Retrieves the latest matching Products reproducer and shares local or matched steps with confirmed recipients.
+- [1.x] Supports confirmed draft access and edits, saved evidence thumbnails, local 5xx screenshot review and discard, and cancellation of active agent requests.
+- [1.x] Updates `ws` to 8.23.4 and the locked `hono` dependency to 4.13.28 to resolve npm audit findings.
 
 ## [v1.0.5](https://github.com/diggingcode/reprokit-mcp/releases/tag/v1.0.5)
 

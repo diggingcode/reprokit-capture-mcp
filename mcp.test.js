@@ -125,13 +125,13 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
     assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.network.description, /Credentials, cookies, API keys, and bodies are excluded/i);
     assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.slow_request_threshold_ms.description, /whole-second value from 1000 to 300000.*defaults to 1000/i);
     assert.match(tools.find(tool => tool.name === 'reprokit_set_capture_modes').inputSchema.properties.server_error.description, /screenshots.*matching server-error diagnostic.*event_id/i);
-    assert.ok(!tools.some(tool => tool.name === 'reprokit_get_reproduction_steps'));
+    assert.ok(tools.some(tool => tool.name === 'reprokit_get_reproduction_steps'));
     assert.doesNotMatch(tools.find(tool => tool.name === 'reprokit_get_session').description, /reproduction_steps|step_markers/);
     assert.doesNotMatch(tools.find(tool => tool.name === 'reprokit_stop_recording').description, /reproduction steps/i);
     assert.doesNotMatch(tools.find(tool => tool.name === 'reprokit_get_report').description, /reproduction steps/i);
     assert.doesNotMatch(tools.find(tool => tool.name === 'reprokit_download_session_json').description, /reproduction_steps|step_markers/i);
     assert.doesNotMatch(tools.find(tool => tool.name === 'reprokit_download_context_package').description, /numbered in the current step order/i);
-    assert.equal(tools.length, 27);
+    assert.equal(tools.length, 41);
 
     const disconnected = await client.callTool({ name: 'reprokit_list_sessions', arguments: {} });
     assert.equal(disconnected.isError, true);
@@ -232,6 +232,48 @@ test('MCP server lists tools and reports a disconnected extension', async t => {
     const commandList = JSON.parse(commands.content[0].text).commands;
     assert.ok(commandList.some(command => command.name === 'reprokit_create_account'));
     assert.ok(commandList.some(command => command.name === 'reprokit_list_commands'));
+    assert.deepEqual(commandList.map(command => command.name).sort(), tools.map(tool => tool.name).sort());
+    const initialCount = extensionRequests.length;
+    for (const [method, params] of [
+        ['start_step_recording', { confirm_reset: false }],
+        ['cancel_step_recording', {}],
+        ['update_reproduction_steps', { step_ids: [], delete_ids: ['a'] }],
+        ['update_reproduction_steps', { step_ids: ['a', 'a'] }],
+        ['share_reproducer', { recipients: ['a@example.org'] }],
+        ['share_reproducer', { recipients: Array(21).fill('a@example.org'), confirm_send: true }],
+        ['share_reproducer', { recipients: ['invalid'], confirm_send: true }],
+        ['get_evidence_preview', { evidence_id: 'a' }],
+        ['discard_server_error_screenshot', {}],
+        ['get_drafts', {}],
+        ['update_drafts', { confirm_update: true }],
+        ['update_drafts', { note: 'Unsent' }],
+    ]) {
+        const response = await client.callTool({ name: 'reprokit_' + method, arguments: { session_id: 17, ...params } });
+        assert.equal(response.isError, true, method);
+    }
+    assert.equal(extensionRequests.length, initialCount);
+    for (const [method, params] of Object.entries({
+        get_reproduction_steps: {},
+        start_step_recording: { confirm_reset: true },
+        stop_step_recording: {},
+        cancel_step_recording: { confirm_discard: true },
+        update_reproduction_steps: { step_ids: ['b'], delete_ids: ['a'], confirm_delete: true },
+        get_reproducer: {},
+        share_reproducer: { recipients: ['a@example.org'], capture_id: 'saved', confirm_send: true },
+        set_step_markers: { visible: true },
+        review_server_error_screenshot: {},
+        discard_server_error_screenshot: { confirm_discard: true },
+        get_evidence_preview: { evidence_id: 'a', confirm_read: true },
+        cancel_send_to_agent: {},
+        get_drafts: { confirm_read: true },
+        update_drafts: { confirm_update: true, bug: { title: 'Draft title' } },
+    })) {
+        const args = { session_id: 17, ...params };
+        const response = await client.callTool({ name: 'reprokit_' + method, arguments: args });
+        assert.ok(!response.isError, method);
+        assert.equal(extensionRequests.at(-1).method, method);
+        assert.deepEqual(extensionRequests.at(-1).params, args);
+    }
     const modes = {
         text: true,
         styling: true,

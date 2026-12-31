@@ -21,7 +21,7 @@ Connect ReproKit to your MCP-compatible editor or AI assistant to manage browser
 
 ## Configure your MCP client
 
-Upgrading from ReproKit Capture MCP? Replace `@diggingcode/reprokit-capture-mcp` with `@diggingcode/reprokit-mcp` in your existing client configuration. If you run the executable directly, change `reprokit-capture-mcp` to `reprokit-mcp`. Restart your client with only one server enabled. The bridge address stays the same. `reprokit_*` tool names are unchanged except that `reprokit_get_reproduction_steps` was removed because current ReproKit session exports no longer include reproduction steps or numbered screenshots.
+Upgrading from ReproKit Capture MCP? Replace `@diggingcode/reprokit-capture-mcp` with `@diggingcode/reprokit-mcp` in your existing client configuration. If you run the executable directly, change `reprokit-capture-mcp` to `reprokit-mcp`. Restart your client with only one server enabled. The bridge address stays the same. `reprokit_get_reproduction_steps` now reads the separate Record steps workflow. Session exports still exclude steps and numbered markers.
 
 Choose your client below. Each configuration runs the published package with `npx` over standard input/output (stdio), so no global installation is required.
 
@@ -109,6 +109,42 @@ MCP is disabled by default, so normal extension use does not attempt to connect 
 | `reprokit_start_new_recording` | Clear a stopped session’s evidence and return it to idle. |
 | `reprokit_set_capture_modes` | Configure the [capture modes](#capture-modes) and slow-request threshold. |
 
+### Steps and Products sharing
+
+Use the matching development builds of the extension and MCP server for these commands and the draft, preview, and cancellation tools below. The released v1.1.0 extension lacks these bridge handlers. Reload the unpacked extension, refresh the target tab, and restart your MCP client after updating both projects.
+
+| Command | Description |
+| --- | --- |
+| `reprokit_start_step_recording` | Start on an idle or stopped session with `confirm_reset: true`. This clears the previous local list and starts numbering clicks at 1. |
+| `reprokit_get_reproduction_steps` | Read local `steps` with their IDs and available marker anchors, plus `step_recording` and any `capture_id`. |
+| `reprokit_update_reproduction_steps` | Supply retained `step_ids` in order. To remove steps, also provide `delete_ids` and `confirm_delete: true`. Include every current ID exactly once. |
+| `reprokit_stop_step_recording` | Keep the recorded steps locally. |
+| `reprokit_cancel_step_recording` | Discard the active list with `confirm_discard: true` and reload the matching Products preview in the panel. |
+| `reprokit_set_step_markers` | Use `visible: true` to show Record steps or `false` to return to the chooser after stopping. |
+| `reprokit_get_reproducer` | Fetch the latest accessible Products match for the tab's origin and path, including received shares. Stop recording first. |
+| `reprokit_share_reproducer` | Grant 1–20 `recipients` access in Products with `confirm_send: true`. No email is sent. |
+
+Use the `session_id` from `reprokit_list_sessions` for every command. For example, after recording three clicks, read their IDs. If they are `a`, `b`, and `c`, keep the last click first and remove the middle click with this input to `reprokit_update_reproduction_steps`.
+
+```json
+{ "session_id": 17, "step_ids": ["c", "a"], "delete_ids": ["b"], "confirm_delete": true }
+```
+
+Step text and marker locations are read-only. Step recording is separate from session exports. Stop recording steps before sharing. Omit `capture_id` to share local steps. With an empty local list, pass the `capture_id` from `reprokit_get_reproducer` to share that match. Open **My Account → Received Reproducers** in Products for the full inbox.
+
+### Drafts, previews and cancellation
+
+| Command | Description |
+| --- | --- |
+| `reprokit_get_drafts` | Read unsent note and issue fields with `confirm_read: true`. |
+| `reprokit_update_drafts` | During recording, use `confirm_update: true` to change `note`, `bugOpen` or fields in `bug` without submitting. Omitted fields stay unchanged. |
+| `reprokit_get_evidence_preview` | Return a saved evidence thumbnail as a WebP data URL with `evidence_id` and `confirm_read: true`. |
+| `reprokit_review_server_error_screenshot` | Open the pending 5xx screenshot preview in the active tab. The image stays in Chrome until the user chooses **Approve & Upload**. |
+| `reprokit_discard_server_error_screenshot` | Close the local preview without uploading it using `confirm_discard: true`. |
+| `reprokit_cancel_send_to_agent` | Cancel an in-progress agent request. Cancellation cannot recall data already sent. |
+
+Keep the extension panel open for widget actions. Session listings include `step_recording`, `step_count`, and `sending_agent` so clients can check the current state.
+
 ### Notes and issues
 
 | Command | Description |
@@ -195,7 +231,7 @@ The `replay` value is a chronological, timestamp-offset event stream assembled f
 - Evidence notes and deletion are available before the recording stops. Deletion requires `confirm_delete: true`.
 - `reprokit_start_new_recording` requires a stopped session and `confirm_reset: true`. It clears prior evidence and returns the session to idle; call `reprokit_start_recording` to begin again.
 - Sending session data to the configured agent requires `confirm_send: true`.
-- An active agent request can be canceled from the extension panel; cancellation does not leave a response in the panel.
+- Cancel an active agent request from the extension panel or with `reprokit_cancel_send_to_agent`.
 - Emailing a session requires one to 20 valid `recipients` and `confirm_send: true`.
 
 ## Bridge security
@@ -219,6 +255,8 @@ Start the local server:
 ```powershell
 npm start
 ```
+
+To test unreleased tools from your editor, set the MCP command to `node` and the arguments to an array containing the absolute path to this checkout's `server.js`. Disable the published server first so only one process listens on port 38471.
 
 ### Tests
 

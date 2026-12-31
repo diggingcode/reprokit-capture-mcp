@@ -130,6 +130,119 @@ registerTool(
         modes,
     }),
 );
+const stepId = z.string().min(1).max(128);
+const recipients = z.array(z.string().trim().email().max(254)).min(1).max(20);
+
+registerTool(
+    'reprokit_get_reproduction_steps',
+    'Read local numbered steps, marker anchors and step recording status separately from session exports.',
+    sessionInput,
+    extensionTool('get_reproduction_steps'),
+);
+registerTool(
+    'reprokit_start_step_recording',
+    'Start numbering clicks on an idle or stopped session. This clears previous local steps and requires explicit confirmation.',
+    { ...sessionInput, confirm_reset: z.literal(true) },
+    extensionTool('start_step_recording'),
+);
+registerTool(
+    'reprokit_stop_step_recording',
+    'Stop numbering clicks and keep the local steps and page markers.',
+    sessionInput,
+    extensionTool('stop_step_recording'),
+);
+registerTool(
+    'reprokit_cancel_step_recording',
+    'Discard the current step recording after explicit confirmation and restore the matching Products preview.',
+    { ...sessionInput, confirm_discard: z.literal(true) },
+    extensionTool('cancel_step_recording'),
+);
+registerTool(
+    'reprokit_update_reproduction_steps',
+    'Reorder local steps by supplying every retained ID in order. List removed IDs separately and explicitly confirm deletion. Step text and anchors stay unchanged.',
+    {
+        ...sessionInput,
+        step_ids: z.array(stepId).max(10000),
+        delete_ids: z.array(stepId).max(10000).optional(),
+        confirm_delete: z.boolean().optional(),
+    },
+    args => {
+        if (args.delete_ids?.length && !args.confirm_delete) throw new Error('Set confirm_delete to true to remove steps.');
+        const ids = [...args.step_ids, ...(args.delete_ids || [])];
+        if (new Set(ids).size !== ids.length) throw new Error('Each step ID must appear only once.');
+        return bridge.request('update_reproduction_steps', args);
+    },
+);
+registerTool(
+    'reprokit_set_step_markers',
+    'Show the Record steps panel with numbered page markers or return to the chooser after step recording stops.',
+    { ...sessionInput, visible: z.boolean() },
+    extensionTool('set_step_markers'),
+);
+registerTool(
+    'reprokit_get_reproducer',
+    'Retrieve the latest Products reproducer accessible to your account for the current page, including received shares. Matches origin and path.',
+    sessionInput,
+    extensionTool('get_reproducer'),
+);
+registerTool(
+    'reprokit_share_reproducer',
+    'Grant up to 20 recipients access in Products with explicit confirmation. Shares local steps by default. Supply the capture_id from get_reproducer to share a matching Products preview when local steps are empty. No email is sent.',
+    { ...sessionInput, recipients, capture_id: stepId.optional(), confirm_send: z.literal(true) },
+    extensionTool('share_reproducer'),
+);
+registerTool(
+    'reprokit_review_server_error_screenshot',
+    'Open a pending HTTP 5xx screenshot preview locally in the active Chrome tab. Only the user can approve upload in Chrome.',
+    sessionInput,
+    extensionTool('review_server_error_screenshot'),
+);
+registerTool(
+    'reprokit_discard_server_error_screenshot',
+    'Discard the local HTTP 5xx preview without uploading it.',
+    { ...sessionInput, confirm_discard: z.literal(true) },
+    extensionTool('discard_server_error_screenshot'),
+);
+registerTool(
+    'reprokit_get_evidence_preview',
+    'Return a small local WebP thumbnail for an existing session evidence ID. Requires explicit consent to share the image with the MCP client.',
+    { ...sessionInput, evidence_id: z.string().min(1).max(200), confirm_read: z.literal(true) },
+    extensionTool('get_evidence_preview'),
+);
+registerTool(
+    'reprokit_cancel_send_to_agent',
+    'Cancel an in-progress agent request for this session. Data already sent cannot be recalled.',
+    sessionInput,
+    extensionTool('cancel_send_to_agent'),
+);
+registerTool(
+    'reprokit_get_drafts',
+    'Read unsent note and issue fields from this tab with explicit consent.',
+    { ...sessionInput, confirm_read: z.literal(true) },
+    extensionTool('get_drafts'),
+);
+registerTool(
+    'reprokit_update_drafts',
+    'Update only the supplied draft fields during recording with explicit confirmation. Empty strings clear fields. Does not submit the note or issue.',
+    {
+        ...sessionInput,
+        confirm_update: z.literal(true),
+        note: z.string().max(2000).optional(),
+        bugOpen: z.boolean().optional(),
+        bug: z.object({
+            title: z.string().max(160).optional(),
+            description: z.string().max(10000).optional(),
+            expected_behavior: z.string().max(10000).optional(),
+            actual_behavior: z.string().max(10000).optional(),
+        }).strict().optional(),
+    },
+    args => {
+        if (args.note === undefined && args.bugOpen === undefined && !Object.keys(args.bug || {}).length) {
+            throw new Error('Provide at least one draft field.');
+        }
+        return bridge.request('update_drafts', args);
+    },
+);
 registerTool(
     'reprokit_add_note',
     'Add a user-provided note to the timeline of a recording.',
@@ -271,7 +384,7 @@ registerTool(
     'Email the Markdown report and structured session data to up to 20 recipients through the signed-in user\'s SMTP profile in Products. This transmits session data externally and requires explicit confirmation.',
     {
         ...sessionInput,
-        recipients: z.array(z.string().trim().email().max(254)).min(1).max(20),
+        recipients,
         confirm_send: z.boolean(),
     },
     ({ confirm_send, ...args }) => {
